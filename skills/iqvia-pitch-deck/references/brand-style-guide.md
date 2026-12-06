@@ -80,7 +80,7 @@ Every slide uses **`Noto Sans`** (`Noto Sans Light` for 2026 display titles on C
 
 ## 4. Core IQVIA 2026 Structural & Component Patterns
 
-1. **Covers (`Cover 2026-01`, `Cover Co-Brand 2026-10`):** White canvas + right photographic hero (`[3.462, 0.0, 9.871, 7.5]`) + left curved `45°` gradient D-shield (`#140B42 → #005587`) + white accent pill + white top-left IQVIA logo + left-aligned `x=0.613 in` typography stack + bottom legal copyright.
+1. **Covers (`Cover 2026-01`, `Cover 2026-08`, `Cover Co-Brand 2026-10`):** Dark indigo `Cover 2026-08 - IQVIA` is the default cover when no hero photo is bundled (keep eyebrow concise at 1–3 words); `Cover 2026-01` adds a white canvas + right photographic hero (`[3.462, 0.0, 9.871, 7.5]`) + left curved `45°` gradient D-shield (`#140B42 → #005587`) + white accent pill + white top-left IQVIA logo + left-aligned `x=0.613 in` typography stack + bottom legal copyright.
 2. **Table of Contents (`Table of Contents-01 - IQVIA`):** `#FFFFFF` canvas + left-edge accent graphic + `#140B42` `32 pt` `Noto Sans Light` header + `•` (`buChar="•"`) bullets at `18 pt` (`20 pt` paragraph space before). Use bold `#00A3E0` to highlight the current section when repeated as a tracker, or list all chapters upfront.
 3. **Section Dividers (`Divider 2026-02` / `Divider 2026-08`):** `#FFFFFF` canvas + left photo strip `[0.0, 0.532, 3.234, 6.437]` + `12 pt` Bold `#005587` eyebrow + `44 pt` `Noto Sans Light` `#140B42` title + right `#00A3E0` pill + top-right IQVIA logo.
 4. **Native Charts:**
@@ -88,7 +88,7 @@ Every slide uses **`Noto Sans`** (`Noto Sans Light` for 2026 display titles on C
    - **Stacked Column / Bar:** `grouping="stacked"`, `overlap=100`, `gapWidth=80`, `0.75 pt` `#2B3A42` `catAx` baseline, hidden `valAx` (`delete=1` or `tickLblPos=none` + `noFill`), no gridlines, centered `8–12 pt` Bold data labels (`#FFFFFF` on dark segments, `#2B3A42` on light).
    - **Line Charts:** `1.5 pt` solid stroke, `symbol="none"` (no markers).
    - **Doughnuts:** `holeSize=65` (or `64`), direct percentage/metric callout in center or adjacent label.
-5. **Consulting Tables:** `Medium Style 2 - Accent 1` base + explicit cell formatting: `#005587` or `#00A3E0` header fill (`#FFFFFF` Bold), `#FFFFFF`/`#F2F2F2` alternating rows, `1.0 pt` `#CED9DF` inner gridlines + `1.0 pt` `#2B3A42` outer/top/bottom rules, left/middle alignment on Col 0, center/middle on numeric columns.
+5. **Consulting Tables:** `Medium Style 2 - Accent 1` base + explicit cell formatting: `#005587` or `#00A3E0` header fill (`#FFFFFF` Bold), `#FFFFFF`/`#F2F2F2` alternating rows, `1.0 pt` `#CED9DF` inner gridlines + `1.0 pt` `#2B3A42` outer/top/bottom rules, left/middle alignment on Col 0 and multi-sentence prose/bullet columns, and center/middle on numeric/short-code columns.
 6. **Consulting Visual Idioms:**
    - **Chevron Ribbon:** `homePlate` (Step 1) + `chevron` (Steps 2–N) with fixed color cycle `#00A3E0 → #005587 → #43B02A → #00BFB3`, `2.25 pt` `#FFFFFF` separators, `12 pt` Bold `#FFFFFF` text.
    - **Harvey Balls:** `ellipse` (`0.205` / `0.299` / `0.361 in`, `0.75 pt` `#2B3A42`) + `arc` overlay (`adj1=16200000`; `adj2=0` for 25%, `5400000` for 50%, `10800000` for 75%).

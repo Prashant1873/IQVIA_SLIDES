@@ -63,7 +63,7 @@ This project reverse-engineers authentic IQVIA consulting and pitch decks from t
 ### Phase 5: End-to-End Validation & Visual QA
 **Goal**: Prove that an AI agent using only the shareable skill produces authentic, consulting-grade IQVIA 2026 pitch decks via a blind page-to-page verbal benchmark against an existing IQVIA 2026 deck plus consultant-fidelity scoring.
 **Depends on**: Phase 4
-**Requirements**: [VERIFY-01, VERIFY-02, VERIFY-03]
+**Requirements**: [VERIFY-01, VERIFY-02, VERIFY-03, VERIFY-04, VERIFY-05]
 **Success Criteria** (what must be TRUE):
   1. Using **only the packaged skill** and a **page-by-page verbal description** of an existing IQVIA 2026 pitch deck (with zero access to the original `.pptx`), the agent generates a complete pitch deck.
   2. Both the generated deck and the original IQVIA 2026 reference deck are rendered to slide-by-slide PNGs and evaluated via an **apples-to-apples page-by-page visual & structural comparison** with a scored consultant-fidelity rubric (geometry, palette, typography, layout/elements, action-title craft, zero AI-slop).
@@ -81,4 +81,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Brand Specification & Anti-AI-Slop Ruleset | 1/1 | Complete | 2026-12-06 |
 | 3. Sanitized Master Template & Deck Toolkit | 1/1 | Complete | 2026-12-06 |
 | 4. Shareable Skill Packaging & Distribution | 1/1 | Complete | 2026-12-06 |
-| 5. End-to-End Validation & Visual QA | 0/TBD | Not started | - |
+| 5. End-to-End Validation & Visual QA | 2/2 | Complete | 2026-12-06 |

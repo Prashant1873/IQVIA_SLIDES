@@ -36,9 +36,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Validation & Visual QA
 
-- [ ] **VERIFY-01**: Generate a blind pitch deck using **only the packaged skill** from a page-by-page verbal description of an existing IQVIA 2026 reference pitch deck in `Past Projects/` (no access to the reference `.pptx` file)
-- [ ] **VERIFY-02**: Render both the generated deck and the real IQVIA 2026 reference deck to slide-by-slide images and perform an apples-to-apples, page-to-page comparison with a quantitative consultant-fidelity scorecard (geometry, palette, typography, layout/elements, action titles, zero AI-slop)
-- [ ] **VERIFY-03**: Generate an additional net-new synthetic IQVIA pitch deck and verify linter + visual QA pass with zero errors
+- [x] **VERIFY-01**: Generate a blind pitch deck using **only the packaged skill** from a page-by-page verbal description of an existing IQVIA 2026 reference pitch deck in `Past Projects/` (no access to the reference `.pptx` file)
+- [x] **VERIFY-02**: Render both the generated deck and the real IQVIA 2026 reference deck to slide-by-slide images and perform an apples-to-apples, page-to-page comparison with a quantitative consultant-fidelity scorecard (geometry, palette, typography, layout/elements, action titles, zero AI-slop)
+- [x] **VERIFY-03**: Iteratively improve `skills/iqvia-pitch-deck/` (and `toolkit/` + `dist/iqvia-pitch-deck.zip`) to fix every visual, typographic, structural, or layout gap surfaced by the comparison, then re-generate, re-render, and re-score until parity with an experienced IQVIA consultant is achieved
+- [x] **VERIFY-04**: Generate an additional net-new synthetic IQVIA pitch deck and verify linter + visual QA pass with zero errors
+- [x] **VERIFY-05**: Iterate blind page-to-page benchmarks across multiple diverse IQVIA 2026 (`V4.0.0`) deck archetypes (e.g., Kick-off/Workplan, Brand Diagnosis/Market Assessment, Competitor Benchmarking/IOC) to build generalizable composable primitives without hyperfitting to any single deck
 
 ## v2 Requirements
 
@@ -77,13 +79,15 @@ Deferred to future release. Tracked but not in current roadmap.
 | SKILL-02 | Phase 4 | Complete |
 | SKILL-03 | Phase 4 | Complete |
 | SKILL-04 | Phase 4 | Complete |
-| VERIFY-01 | Phase 5 | Pending |
-| VERIFY-02 | Phase 5 | Pending |
-| VERIFY-03 | Phase 5 | Pending |
+| VERIFY-01 | Phase 5 | Complete |
+| VERIFY-02 | Phase 5 | Complete |
+| VERIFY-03 | Phase 5 | Complete |
+| VERIFY-04 | Phase 5 | Complete |
+| VERIFY-05 | Phase 5 | Complete |
 
 **Coverage:**
-- v1 requirements: 18 total
-- Mapped to phases: 18
+- v1 requirements: 20 total
+- Mapped to phases: 20
 - Unmapped: 0 ✓
 
 ---

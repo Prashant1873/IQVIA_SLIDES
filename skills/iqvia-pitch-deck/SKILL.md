@@ -18,7 +18,7 @@ Load these bundled files as needed:
 - **Anti-AI-Slop Guardrails:** `references/anti-ai-slop-ruleset.md`
 - **Narrative & Deck Arcs:** `references/pitch-narrative-grammar.md`
 - **Master Template:** `assets/iqvia_2026_master.pptx` (sanitized 35-layout `V4.0.0` master)
-- **Builder & Linter:** `scripts/iqvia_deck_builder.py`, `scripts/generate_from_json.py`, `scripts/iqvia_deck_linter.py`
+- **Builder & Linter:** `scripts/iqvia_deck_builder.py`, `scripts/generate_from_json.py`, `scripts/iqvia_deck_linter.py`, and `references/json-schema.md` (never use checkmarks like `✓`/`✅`; use `add_harvey_ball`, RAG tints, or `"Yes"`/`"In Scope"` text)
 
 ## Non-Negotiable IQVIA 2026 Rules
 
@@ -49,11 +49,15 @@ Confirm that reading *only* the slide action titles sequentially tells a complet
 
 ### Step 2: Generate the `.pptx` Using the Toolkit
 Requires only Python (`python-pptx` and `lxml`). Either:
-- **Option A — Declarative JSON + CLI:** Write a deck JSON file and run:
+- **Option A — Declarative JSON + CLI:** Write a deck JSON file following `references/json-schema.md` and run:
   `python scripts/generate_from_json.py <deck_spec.json> <output.pptx>`
-- **Option B — Python Script:** Import `IQVIADeckBuilder` from `scripts/iqvia_deck_builder.py` to combine built-in slide archetypes (`add_cover_slide`, `add_toc_slide`, `add_divider_slide`, `add_objectives_slide`, `add_chevron_approach_slide`, `add_columns_slide`, `add_kpi_strip_slide`, `add_chart_table_split_slide`, `add_matrix_table_slide`, `add_2x2_matrix_slide`, `add_gantt_timeline_slide`, `add_case_study_slide`, `add_team_bio_table_slide`, `add_closing_slide`) and custom `Title Only - IQVIA` slides.
+- **Option B — Python Script:** Import `IQVIADeckBuilder` from `scripts/iqvia_deck_builder.py` to combine built-in slide archetypes:
+  - *Structure & Scope:* `add_cover_slide`, `add_toc_slide`, `add_divider_slide`, `add_background_questions_slide`, `add_objectives_slide`, `add_chevron_approach_slide` (supports `badge` overrides e.g. `"0"`, single `"Description"` rows, embedded `mini_table` / `callout`), `add_process_steps_slide` (`vertical` or `horizontal` steps), `add_closing_slide`.
+  - *Frameworks & Deliverables:* `add_columns_slide` (2–4 columns with auto header height, `intro` line, nested sub-bullets, `item_style="bullets"|"numbered"`, and per-column `bottom_callout`), `add_action_rows_slide` (`"rows"` for 01–0N strategic actionables or `"tiles"` for 4/6 deliverables), `add_kpi_strip_slide`, `add_2x2_matrix_slide`, `add_bubble_quadrant_slide` (quantitative 2×2 positioning with `#DBFFD6` sweet spot).
+  - *Tables, Data & Timelines:* `add_matrix_table_slide` (supports `col_aligns`, rich bullet/subnote cells, `harvey_cols`, `rag_cells`, `merge_spans`, `header_color`, `total_row=True`, `takeaway_strip`, and right `sidebar`), `add_chart_table_split_slide` (`chart_position="left"|"right"`, `column_stacked[_100]`, `bar_stacked[_100]`, `bar_clustered`, `line`, `doughnut`), `add_small_multiples_slide` (2–6 synchronized charts + optional `top_banner`, `shared_legend`, `totals`, `bottom_table`), `add_gantt_timeline_slide` (`governance_note`, `kind: "workshop" | "interim" | "final"`), `add_case_study_slide`, `add_team_bio_table_slide`.
+  - *Custom Layouts:* Call public helpers `add_custom_content_slide`, `add_table`, `add_harvey_ball`, `add_legend_strip`, and `style_chart` on `Title Only - IQVIA`. Keep `Cover 2026-08` eyebrows concise (`1–3` words).
 
-For custom slides built directly with `python-pptx`, always call `builder.set_action_title(...)` and `builder.set_footer(...)`, keep all shapes within `x=[0.421, 12.821] in` and `y=[1.407, 6.868] in`, and adhere to `references/brand-style-guide.md`.
+For custom slides built directly with `python-pptx`, always call `builder.add_custom_content_slide(...)` (or `set_action_title` + `set_footer`), keep all shapes within `x=[0.421, 12.821] in` and `y=[1.407, 6.868] in`, and adhere to `references/brand-style-guide.md`.
 
 ### Step 3: Mandatory Compliance Linting
 Before returning any deck to the user, run:

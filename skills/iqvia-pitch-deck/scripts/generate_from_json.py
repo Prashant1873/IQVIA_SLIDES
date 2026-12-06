@@ -20,6 +20,7 @@ DISPATCH_MAP = {
     "toc": "add_toc_slide",
     "divider": "add_divider_slide",
     "closing": "add_closing_slide",
+    "background_questions": "add_background_questions_slide",
     "objectives": "add_objectives_slide",
     "chevron_approach": "add_chevron_approach_slide",
     "columns": "add_columns_slide",
@@ -27,10 +28,27 @@ DISPATCH_MAP = {
     "chart_table_split": "add_chart_table_split_slide",
     "matrix_table": "add_matrix_table_slide",
     "matrix_2x2": "add_2x2_matrix_slide",
+    "process_steps": "add_process_steps_slide",
+    "action_rows": "add_action_rows_slide",
+    "bubble_quadrant": "add_bubble_quadrant_slide",
+    "small_multiples": "add_small_multiples_slide",
     "gantt_timeline": "add_gantt_timeline_slide",
     "case_study": "add_case_study_slide",
     "team_bio_table": "add_team_bio_table_slide",
 }
+
+
+def _fix_rag_keys(rag: Any) -> Any:
+    if not isinstance(rag, dict):
+        return rag
+    fixed = {}
+    for k, v in rag.items():
+        if isinstance(k, str) and "," in k:
+            r_s, c_s = k.split(",", 1)
+            fixed[(int(r_s.strip()), int(c_s.strip()))] = v
+        else:
+            fixed[k] = v
+    return fixed
 
 
 def build_deck_from_spec(spec: dict[str, Any], out_path: str | Path) -> dict[str, Any]:
@@ -43,24 +61,20 @@ def build_deck_from_spec(spec: dict[str, Any], out_path: str | Path) -> dict[str
             raise ValueError(f"Slide {idx}: unknown type {stype!r}. Supported: {sorted(DISPATCH_MAP)}")
         method = getattr(builder, DISPATCH_MAP[stype])
         kwargs = {k: v for k, v in slide_cfg.items() if k != "type"}
-        # Convert string "r,c" keys in rag_cells JSON back to (int, int) tuples
-        if "rag_cells" in kwargs and isinstance(kwargs["rag_cells"], dict):
-            fixed_rag = {}
-            for k, v in kwargs["rag_cells"].items():
-                if isinstance(k, str) and "," in k:
-                    r_s, c_s = k.split(",", 1)
-                    fixed_rag[(int(r_s.strip()), int(c_s.strip()))] = v
-                else:
-                    fixed_rag[k] = v
-            kwargs["rag_cells"] = fixed_rag
-        if "callout" in kwargs and isinstance(kwargs["callout"], list):
-            kwargs["callout"] = tuple(kwargs["callout"])
-        if "takeaway_strip" in kwargs and isinstance(kwargs["takeaway_strip"], list):
-            kwargs["takeaway_strip"] = tuple(kwargs["takeaway_strip"])
-        if "corner_tag" in kwargs and isinstance(kwargs["corner_tag"], list):
-            kwargs["corner_tag"] = tuple(kwargs["corner_tag"])
-        if "contacts" in kwargs and isinstance(kwargs["contacts"], list):
-            kwargs["contacts"] = [tuple(c) for c in kwargs["contacts"]]
+        if "rag_cells" in kwargs:
+            kwargs["rag_cells"] = _fix_rag_keys(kwargs["rag_cells"])
+        for tbl_key in ("table_spec", "bottom_table"):
+            if isinstance(kwargs.get(tbl_key), dict):
+                if "rag_cells" in kwargs[tbl_key]:
+                    kwargs[tbl_key]["rag_cells"] = _fix_rag_keys(kwargs[tbl_key]["rag_cells"])
+                if isinstance(kwargs[tbl_key].get("merge_spans"), list):
+                    kwargs[tbl_key]["merge_spans"] = [tuple(c) for c in kwargs[tbl_key]["merge_spans"]]
+        for tkey in ("callout", "takeaway_strip", "corner_tag"):
+            if isinstance(kwargs.get(tkey), list):
+                kwargs[tkey] = tuple(kwargs[tkey])
+        for lkey in ("contacts", "legend_groups", "shared_legend", "merge_spans"):
+            if isinstance(kwargs.get(lkey), list):
+                kwargs[lkey] = [tuple(c) for c in kwargs[lkey]]
         method(**kwargs)
 
     saved = builder.save(out_path)

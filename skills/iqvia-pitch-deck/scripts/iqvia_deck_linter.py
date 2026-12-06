@@ -1,7 +1,7 @@
 """IQVIA 2026 (V4.0.0) Compliance & Anti-AI-Slop Linter.
 
 Pure-Python validator verifying generated `.pptx` files against `design-spec.json`
-and the 12 Anti-AI-Slop rules (`B-01`..`B-12`).
+and the 13 Anti-AI-Slop rules (`B-01`..`B-13`).
 """
 
 from __future__ import annotations
@@ -83,7 +83,7 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
             for item in section:
                 if isinstance(item, str) and item.startswith("#"):
                     allowed_hex.add(item.upper())
-    allowed_hex.update({"#000000", "#FFFFFF", "#FF0000", "#0DEFC3"})
+    allowed_hex.update({"#000000", "#FFFFFF", "#FF0000", "#0DEFC3", "#DBFFD6", "#FEFEDA"})
 
     for s_idx, slide in enumerate(prs.slides, start=1):
         lay_name = slide.slide_layout.name or ""
@@ -130,6 +130,10 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                     add_issue(warnings, "B-12", s_idx, f"Shape {shp.name!r} horizontal bounds [{x_in:.2f}, {r_in:.2f}] exceed safe margins")
                 if b_in > 6.95:
                     add_issue(errors, "B-12", s_idx, f"Shape {shp.name!r} bottom={b_in:.2f}in overlaps footer zone (>6.95in)")
+
+            # Check for degenerate zero-size placeholders
+            if shp.is_placeholder and (shp.width <= 0 or shp.height <= 0):
+                add_issue(errors, "B-12", s_idx, f"Placeholder {shp.name!r} has zero width/height ({shp.width}x{shp.height})")
 
             # Text checks: B-04 (emojis), B-11 (fonts), B-13 (no alpha transparency on fills), palette
             sp_pr = shp._element.find("{http://schemas.openxmlformats.org/presentationml/2006/main}spPr")
