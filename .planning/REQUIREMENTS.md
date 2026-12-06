@@ -23,9 +23,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Template & Generation Toolkit
 
-- [ ] **BUILD-01**: Create a sanitized, client-data-free **IQVIA 2026 (`V4.0.0`)** master `.pptx` template preserving verified 2026 slide masters, theme XML, color palette, `Noto Sans` typography, and core 2026 slide layouts (never 2024 layouts)
-- [ ] **BUILD-02**: Build deterministic, pure-Python (`python-pptx`) programmatic slide/deck generation helpers (e.g., Cover, Divider, Executive Summary, Chevron/Approach, Matrix/Table, Data Chart, Timeline/Gantt, Closing) using the master template and design tokens — runnable across Antigravity, Claude, and ChatGPT Code Interpreter without external native binaries
-- [ ] **BUILD-03**: Implement an automated deck QA/linter script that verifies slide dimensions, font families/sizes, palette compliance, text overflow/bounds, and required footer/source elements
+- [x] **BUILD-01**: Create a sanitized, client-data-free **IQVIA 2026 (`V4.0.0`)** master `.pptx` template preserving verified 2026 slide masters, theme XML, color palette, `Noto Sans` typography, and core 2026 slide layouts (never 2024 layouts)
+- [x] **BUILD-02**: Build deterministic, pure-Python (`python-pptx`) programmatic slide/deck generation helpers (e.g., Cover, Divider, Executive Summary, Chevron/Approach, Matrix/Table, Data Chart, Timeline/Gantt, Closing) using the master template and design tokens — runnable across Antigravity, Claude, and ChatGPT Code Interpreter without external native binaries
+- [x] **BUILD-03**: Implement an automated deck QA/linter script that verifies slide dimensions, font families/sizes, palette compliance, text overflow/bounds, and required footer/source elements
 
 ### Shareable Skill Packaging
 
@@ -70,9 +70,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | SPEC-01 | Phase 2 | Complete |
 | SPEC-02 | Phase 2 | Complete |
 | SPEC-03 | Phase 2 | Complete |
-| BUILD-01 | Phase 3 | Pending |
-| BUILD-02 | Phase 3 | Pending |
-| BUILD-03 | Phase 3 | Pending |
+| BUILD-01 | Phase 3 | Complete |
+| BUILD-02 | Phase 3 | Complete |
+| BUILD-03 | Phase 3 | Complete |
 | SKILL-01 | Phase 4 | Pending |
 | SKILL-02 | Phase 4 | Pending |
 | SKILL-03 | Phase 4 | Pending |
