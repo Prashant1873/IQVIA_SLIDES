@@ -50,13 +50,14 @@ This project reverse-engineers authentic IQVIA consulting and pitch decks from t
 **Plans**: TBD
 
 ### Phase 4: Shareable Skill Packaging & Distribution
-**Goal**: Package the knowledge, template, builders, and validator into a portable, confidential-safe `SKILL.md` bundle ready to distribute across IQVIA employees.
+**Goal**: Package the knowledge, template, builders, and validator into a portable, confidential-safe `SKILL.md` bundle compatible across Antigravity, Claude, and ChatGPT.
 **Depends on**: Phase 3
-**Requirements**: [SKILL-01, SKILL-02, SKILL-03]
+**Requirements**: [SKILL-01, SKILL-02, SKILL-03, SKILL-04]
 **Success Criteria** (what must be TRUE):
-  1. Skill directory contains a valid, concise `SKILL.md` with progressive-disclosure `references/`, `assets/`, and `scripts/` usable by Antigravity, Claude Code, Codex, and compatible agents.
-  2. Automated/manual audit confirms zero client names, therapeutic figures, or proprietary deck artifacts from `Past Projects/` exist inside the skill package.
-  3. Distribution `README.md` gives IQVIA employees clear copy/install instructions and prompt examples across supported AI agent tools.
+  1. Skill directory contains a valid, concise `SKILL.md` with progressive-disclosure `references/`, `assets/`, and `scripts/` free of platform-specific tool names or non-standard dependencies.
+  2. Packaging supports Antigravity (`.agents/skills/`), Claude (Claude Code `.claude/skills/` and Claude.ai/Desktop `.zip` skill upload), and ChatGPT (Codex `.codex/skills/` + ChatGPT Custom GPT / Code Interpreter bundle).
+  3. Automated/manual audit confirms zero client names, therapeutic figures, or proprietary deck artifacts from `Past Projects/` exist anywhere inside the skill package.
+  4. Distribution `README.md` gives IQVIA employees clear installation instructions and prompt examples for Antigravity, Claude, and ChatGPT.
 **Plans**: TBD
 
 ### Phase 5: End-to-End Validation & Visual QA
@@ -75,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Corpus Forensics & Design Extraction | 0/TBD | Not started | - |
+| 1. Corpus Forensics & Design Extraction | 0/TBD | In progress | - |
 | 2. Brand Specification & Anti-AI-Slop Ruleset | 0/TBD | Not started | - |
 | 3. Sanitized Master Template & Deck Toolkit | 0/TBD | Not started | - |
 | 4. Shareable Skill Packaging & Distribution | 0/TBD | Not started | - |

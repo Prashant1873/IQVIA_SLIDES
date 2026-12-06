@@ -1,6 +1,6 @@
 ---
 gsd_state_version: '1.0'
-status: planning
+status: executing
 progress:
   total_phases: 5
   completed_phases: 0
@@ -22,8 +22,8 @@ See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 Phase: 1 of 5 (Corpus Forensics & Design Extraction)
 Plan: 0 of TBD in current phase
-Status: Ready to discuss/plan Phase 1
-Last activity: 2026-12-06 — Initialized Git repository and GSD project roadmap (5 phases)
+Status: Phase 1 in progress via Swarm
+Last activity: 2026-12-06 — Added Antigravity, Claude, and ChatGPT compatibility requirements and kicked off Phase 1 Swarm
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -46,6 +46,7 @@ Progress: [░░░░░░░░░░] 0%
 
 - [Init]: Added `Past Projects/` to `.gitignore` so ~100MB of proprietary client decks remain local-only for forensic analysis and are never committed or shipped in the shareable skill.
 - [Init]: Structured v1 into 5 sequential phases covering Corpus Forensics, Brand Spec & Anti-AI-Slop Rules, Master Template & Toolkit, Shareable Skill Packaging, and End-to-End Visual QA.
+- [Phase 1 Start]: Scoped cross-platform skill compatibility explicitly to Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Code Interpreter/GPTs), preferring pure-Python `python-pptx` runtime portability.
 
 ### Pending Todos
 

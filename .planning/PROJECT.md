@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A shareable AI agent skill and accompanying template/generation toolkit that any IQVIA employee can install into their AI coding or productivity agent (Antigravity, Claude Code, Codex, Cursor, etc.) to generate executive-ready IQVIA pitch decks. Instead of generic "AI-slop" slides, every generated deck adheres strictly to IQVIA's authentic visual language, consulting layout grammar, typography, color system, slide geometry, and narrative structure reverse-engineered from real IQVIA decks.
+A shareable AI agent skill and accompanying template/generation toolkit that any IQVIA employee can install into their AI agent (**Antigravity**, **Claude** [Claude Code & Claude.ai/Desktop], and **ChatGPT** [OpenAI Codex & ChatGPT Skills/Custom GPT/Code Interpreter]) to generate executive-ready IQVIA pitch decks. Instead of generic "AI-slop" slides, every generated deck adheres strictly to IQVIA's authentic visual language, consulting layout grammar, typography, color system, slide geometry, and narrative structure reverse-engineered from real IQVIA decks.
 
 ## Core Value
 
@@ -43,7 +43,7 @@ Generated pitch decks look unmistakably like they were crafted by an experienced
 ## Constraints
 
 - **Confidentiality**: `Past Projects/` is gitignored and excluded from all shareable skill artifacts.
-- **Portability**: Skill must follow the standard `SKILL.md` specification so it works across Antigravity, Claude Code, Codex, and compatible agents on Windows and macOS.
+- **Portability**: Skill must follow the standard `SKILL.md` specification and pure-Python (`python-pptx`) / self-contained packaging so it works seamlessly across **Antigravity**, **Claude** (Claude Code & Claude.ai/Desktop), and **ChatGPT** (Codex & ChatGPT Skills/Code Interpreter/GPTs) on Windows and macOS.
 - **Fidelity**: Colors, fonts, sizes, margins, and templates must be empirically measured from the corpus—never guessed.
 
 ## Key Decisions
@@ -51,7 +51,7 @@ Generated pitch decks look unmistakably like they were crafted by an experienced
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Exclude `Past Projects/` via `.gitignore` | Prevents committing ~100MB of proprietary client decks into shareable repo | ✓ Good |
-| Standard `SKILL.md` package format | Maximizes portability across IQVIA employees' preferred AI agents | — Pending |
+| Standard `SKILL.md` + pure-Python `python-pptx` package | Ensures compatibility across Antigravity, Claude (Code & web/Desktop), and ChatGPT (Codex & Code Interpreter/GPTs) | — Pending |
 | Empirical OOXML + visual extraction before building | Ensures exact hex codes, pt sizes, EMU coordinates, and layout masters | — Pending |
 
 ---

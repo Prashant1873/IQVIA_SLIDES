@@ -24,14 +24,15 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Template & Generation Toolkit
 
 - [ ] **BUILD-01**: Create a sanitized, client-data-free IQVIA master `.pptx` template preserving verified slide masters, theme XML, color palette, typography, and core slide layouts
-- [ ] **BUILD-02**: Build deterministic programmatic slide/deck generation helpers (e.g., Cover, Divider, Executive Summary, Chevron/Approach, Matrix/Table, Data Chart, Timeline/Gantt, Closing) using the master template and design tokens
+- [ ] **BUILD-02**: Build deterministic, pure-Python (`python-pptx`) programmatic slide/deck generation helpers (e.g., Cover, Divider, Executive Summary, Chevron/Approach, Matrix/Table, Data Chart, Timeline/Gantt, Closing) using the master template and design tokens — runnable across Antigravity, Claude, and ChatGPT Code Interpreter without external native binaries
 - [ ] **BUILD-03**: Implement an automated deck QA/linter script that verifies slide dimensions, font families/sizes, palette compliance, text overflow/bounds, and required footer/source elements
 
 ### Shareable Skill Packaging
 
-- [ ] **SKILL-01**: Author a clean, portable `SKILL.md` following the Agent Skills standard with progressive-disclosure `references/`, `assets/`, and `scripts/`
+- [ ] **SKILL-01**: Author a clean, portable `SKILL.md` following the Agent Skills standard with progressive-disclosure `references/`, `assets/`, and `scripts/` compatible with Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Custom GPT)
 - [ ] **SKILL-02**: Verify zero confidential client data, brand names, logos, or proprietary numbers from `Past Projects/` exist anywhere inside the shareable skill package
-- [ ] **SKILL-03**: Provide clear employee onboarding & distribution documentation (`README.md`) covering installation across Antigravity, Claude Code, Codex, and compatible AI agents
+- [ ] **SKILL-03**: Provide clear employee onboarding & distribution artifacts (`README.md`, packaged `.zip`/bundle, and copy-paste/GPT instructions) covering installation across Antigravity, Claude, and ChatGPT
+- [ ] **SKILL-04**: Ensure runtime compatibility across Antigravity, Claude, and ChatGPT (no platform-specific tool names hardcoded in `SKILL.md`, self-contained relative paths, fallback instructions when only Python `python-pptx` sandbox is available)
 
 ### Validation & Visual QA
 
@@ -73,12 +74,13 @@ Deferred to future release. Tracked but not in current roadmap.
 | SKILL-01 | Phase 4 | Pending |
 | SKILL-02 | Phase 4 | Pending |
 | SKILL-03 | Phase 4 | Pending |
+| SKILL-04 | Phase 4 | Pending |
 | VERIFY-01 | Phase 5 | Pending |
 | VERIFY-02 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 16 total
-- Mapped to phases: 16
+- v1 requirements: 17 total
+- Mapped to phases: 17
 - Unmapped: 0 ✓
 
 ---
