@@ -10,6 +10,7 @@ A shareable AI agent skill and accompanying template/generation toolkit that any
 
 ### Constraints
 
+- **Template Era**: Strictly **IQVIA 2026 (`V4.0.0`)** (`Noto Sans` / `Noto Sans Light`, `dk2=#140B42`, `accent3..6=#00BFB3/#008F86/#43B02A/#027223`, `Cover/Divider/Closing 2026-*`, `Table of Contents-01` with `•` bullets). Never generate or ship 2024 (`V3.0.0`/`V2.0.1`) template designs.
 - **Confidentiality**: `Past Projects/` is gitignored and excluded from all shareable skill artifacts.
 - **Portability**: Skill must follow the standard `SKILL.md` specification and pure-Python (`python-pptx`) / self-contained packaging so it works seamlessly across **Antigravity**, **Claude** (Claude Code & Claude.ai/Desktop), and **ChatGPT** (Codex & ChatGPT Skills/Code Interpreter/GPTs) on Windows and macOS.
 - **Fidelity**: Colors, fonts, sizes, margins, and templates must be empirically measured from the corpus—never guessed.

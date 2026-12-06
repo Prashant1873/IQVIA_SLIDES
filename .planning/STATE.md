@@ -47,8 +47,9 @@ Progress: [██░░░░░░░░] 20%
 - [Init]: Added `Past Projects/` to `.gitignore` so ~100MB of proprietary client decks remain local-only for forensic analysis and are never committed or shipped in the shareable skill.
 - [Init]: Structured v1 into 5 sequential phases covering Corpus Forensics, Brand Spec & Anti-AI-Slop Rules, Master Template & Toolkit, Shareable Skill Packaging, and End-to-End Visual QA.
 - [Phase 1 Start]: Scoped cross-platform skill compatibility explicitly to Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Code Interpreter/GPTs), preferring pure-Python `python-pptx` runtime portability.
-- [Phase 1 Verified]: Reconciled two distinct IQVIA template eras across the 15-file corpus on a uniform `13.333 × 7.500 in` (`16:9`) canvas: `IQVIA_2026` (`V4.0.0`, `Noto Sans`, `dk2=#140B42`, teal-first `accent3..6`) as primary default vs. `IQVIA_2024` (`V3.0.0`/`V2.0.1`, `Arial`, `dk2=#606B71`, green-first `accent3..6 + #F0B323`) as legacy option.
+- [Phase 1 Verified]: Reconciled two distinct IQVIA template eras across the 15-file corpus on a uniform `13.333 × 7.500 in` (`16:9`) canvas: `IQVIA_2026` (`V4.0.0`, `Noto Sans`, `dk2=#140B42`, teal-first `accent3..6`) and `IQVIA_2024` (`V3.0.0`/`V2.0.1`, `Arial`, `dk2=#606B71`).
 - [Phase 1 Verified]: Confirmed 100% of native charts omit `<c:legend>` (`NO_LEGEND`), using borderless legend tables or direct `8–12 pt` labels; action titles override layout `28 pt` to `24 pt` bold `#2B3A42` with `#00A3E0` `<Eyebrow> | ` prefix.
+- [Phase 2 Scope Lock]: User mandated working **strictly with the IQVIA 2026 (`V4.0.0`) template only** (never 2024), and added a **blind page-to-page verbal benchmark + consultant-fidelity scorecard** against an existing IQVIA 2026 pitch deck in Phase 5.
 
 ### Pending Todos
 

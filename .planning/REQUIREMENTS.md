@@ -17,13 +17,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Brand Specification & Anti-AI-Slop Rules
 
-- [ ] **SPEC-01**: Produce a canonical IQVIA Brand & Design Specification (`design-spec.json` + human-readable style guide) encoding exact tokens for colors, typography, spacing, and slide geometry
+- [ ] **SPEC-01**: Produce a canonical **IQVIA 2026 (`V4.0.0`)** Brand & Design Specification (`design-spec.json` + human-readable style guide) encoding exact tokens for colors (`#140B42`, `#00A3E0`, `#005587`, `#00BFB3`, `#008F86`, `#43B02A`, `#027223`, `#2B3A42`), typography (`Noto Sans` / `Noto Sans Light`), spacing, and slide geometry — excluding legacy 2024 (`V3.0.0`) templates
 - [ ] **SPEC-02**: Define an explicit Anti-AI-Slop ruleset banning common LLM slide anti-patterns (unrequested neon gradients, oversized rounded-pill cards, decorative emojis/icons, generic 3-column fluff, missing action titles, missing source lines)
 - [ ] **SPEC-03**: Document IQVIA pitch & proposal narrative grammar (pyramid principle, action-title syntax, proposal flow vs. market assessment/strategy deck flow, slide density norms)
 
 ### Template & Generation Toolkit
 
-- [ ] **BUILD-01**: Create a sanitized, client-data-free IQVIA master `.pptx` template preserving verified slide masters, theme XML, color palette, typography, and core slide layouts
+- [ ] **BUILD-01**: Create a sanitized, client-data-free **IQVIA 2026 (`V4.0.0`)** master `.pptx` template preserving verified 2026 slide masters, theme XML, color palette, `Noto Sans` typography, and core 2026 slide layouts (never 2024 layouts)
 - [ ] **BUILD-02**: Build deterministic, pure-Python (`python-pptx`) programmatic slide/deck generation helpers (e.g., Cover, Divider, Executive Summary, Chevron/Approach, Matrix/Table, Data Chart, Timeline/Gantt, Closing) using the master template and design tokens — runnable across Antigravity, Claude, and ChatGPT Code Interpreter without external native binaries
 - [ ] **BUILD-03**: Implement an automated deck QA/linter script that verifies slide dimensions, font families/sizes, palette compliance, text overflow/bounds, and required footer/source elements
 
@@ -36,8 +36,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Validation & Visual QA
 
-- [ ] **VERIFY-01**: Generate synthetic end-to-end IQVIA pitch decks from realistic prompts using only the packaged skill
-- [ ] **VERIFY-02**: Render generated slides to images and perform visual side-by-side comparison against real IQVIA reference layouts (confirming proportions, colors, typography, and absence of AI-slop)
+- [ ] **VERIFY-01**: Generate a blind pitch deck using **only the packaged skill** from a page-by-page verbal description of an existing IQVIA 2026 reference pitch deck in `Past Projects/` (no access to the reference `.pptx` file)
+- [ ] **VERIFY-02**: Render both the generated deck and the real IQVIA 2026 reference deck to slide-by-slide images and perform an apples-to-apples, page-to-page comparison with a quantitative consultant-fidelity scorecard (geometry, palette, typography, layout/elements, action titles, zero AI-slop)
+- [ ] **VERIFY-03**: Generate an additional net-new synthetic IQVIA pitch deck and verify linter + visual QA pass with zero errors
 
 ## v2 Requirements
 
@@ -55,6 +56,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | Shipping `Past Projects/` files or client assets in the skill | Proprietary client confidentiality and repo size (~100MB) |
 | Dependence on paid PowerPoint add-ins (e.g., think-cell) | Employees must be able to open and edit generated decks in standard PowerPoint |
 | Hosted web UI or SaaS deck builder | Goal is a portable file-based AI agent skill employees install locally |
+| Legacy 2024 (`V3.0.0` / `V2.0.1`) template support | Explicitly excluded per user directive: work strictly with IQVIA 2026 (`V4.0.0`) template only |
 
 ## Traceability
 
@@ -77,10 +79,11 @@ Deferred to future release. Tracked but not in current roadmap.
 | SKILL-04 | Phase 4 | Pending |
 | VERIFY-01 | Phase 5 | Pending |
 | VERIFY-02 | Phase 5 | Pending |
+| VERIFY-03 | Phase 5 | Pending |
 
 **Coverage:**
-- v1 requirements: 17 total
-- Mapped to phases: 17
+- v1 requirements: 18 total
+- Mapped to phases: 18
 - Unmapped: 0 ✓
 
 ---

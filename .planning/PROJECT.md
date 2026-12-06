@@ -33,6 +33,7 @@ Generated pitch decks look unmistakably like they were crafted by an experienced
 - **Client-confidential content in the shareable skill** — All client names, product data, proprietary figures, and project specifics from `Past Projects/` must be scrubbed; only IQVIA brand/design patterns and synthetic examples ship in the skill.
 - **Proprietary paid software dependencies** — Generated decks must open cleanly in standard Microsoft PowerPoint without requiring paid third-party PowerPoint add-ins (e.g., think-cell) at runtime, even if we replicate their visual clarity natively.
 - **Web SaaS / hosted portal** — Deliverable is a local, shareable file-based AI skill package, not a hosted web application.
+- **Legacy 2024 (`V3.0.0` / `V2.0.1`) template support** — User explicitly mandated working **only** with the IQVIA 2026 (`V4.0.0`) template, never 2024.
 
 ## Context
 
@@ -42,6 +43,7 @@ Generated pitch decks look unmistakably like they were crafted by an experienced
 
 ## Constraints
 
+- **Template Era**: Strictly **IQVIA 2026 (`V4.0.0`)** (`Noto Sans` / `Noto Sans Light`, `dk2=#140B42`, `accent3..6=#00BFB3/#008F86/#43B02A/#027223`, `Cover/Divider/Closing 2026-*`, `Table of Contents-01` with `•` bullets). Never generate or ship 2024 (`V3.0.0`/`V2.0.1`) template designs.
 - **Confidentiality**: `Past Projects/` is gitignored and excluded from all shareable skill artifacts.
 - **Portability**: Skill must follow the standard `SKILL.md` specification and pure-Python (`python-pptx`) / self-contained packaging so it works seamlessly across **Antigravity**, **Claude** (Claude Code & Claude.ai/Desktop), and **ChatGPT** (Codex & ChatGPT Skills/Code Interpreter/GPTs) on Windows and macOS.
 - **Fidelity**: Colors, fonts, sizes, margins, and templates must be empirically measured from the corpus—never guessed.
@@ -52,7 +54,9 @@ Generated pitch decks look unmistakably like they were crafted by an experienced
 |----------|-----------|---------|
 | Exclude `Past Projects/` via `.gitignore` | Prevents committing ~100MB of proprietary client decks into shareable repo | ✓ Good |
 | Standard `SKILL.md` + pure-Python `python-pptx` package | Ensures compatibility across Antigravity, Claude (Code & web/Desktop), and ChatGPT (Codex & Code Interpreter/GPTs) | — Pending |
-| Empirical OOXML + visual extraction before building | Ensures exact hex codes, pt sizes, EMU coordinates, and layout masters | — Pending |
+| Empirical OOXML + visual extraction before building | Ensures exact hex codes, pt sizes, EMU coordinates, and layout masters | ✓ Good |
+| Strict IQVIA 2026 (`V4.0.0`) only — exclude 2024 (`V3.0.0`) | User directive: standardize strictly on IQVIA 2026 branding (`Noto Sans`, `#140B42`, `2026-*` covers/dividers/closings) | ✓ Good |
+| Blind page-to-page benchmark in Phase 5 QA | Supply verbal page-by-page prompt of an existing 2026 deck (without source file access), then score side-by-side consultant fidelity | — Pending |
 
 ---
 *Last updated: 2026-12-06 after initialization*

@@ -30,23 +30,23 @@ This project reverse-engineers authentic IQVIA consulting and pitch decks from t
 **Plans**: TBD
 
 ### Phase 2: Brand Specification & Anti-AI-Slop Ruleset
-**Goal**: Formalize the forensic findings into an unambiguous IQVIA design specification, pitch narrative framework, and strict anti-AI-slop guardrails.
+**Goal**: Formalize the **IQVIA 2026 (`V4.0.0`)** forensic findings into an unambiguous design specification, pitch narrative framework, and strict anti-AI-slop guardrails (excluding legacy 2024 templates).
 **Depends on**: Phase 1
 **Requirements**: [SPEC-01, SPEC-02, SPEC-03]
 **Success Criteria** (what must be TRUE):
-  1. Machine-readable design token file (`design-spec.json`) and concise style manual define exact allowable colors, fonts, sizes, margins, and element spacing.
-  2. Explicit Anti-AI-Slop ruleset enumerates banned patterns (unrequested gradients, floating pill cards, decorative icons/emojis, vague titles, missing source footers) with IQVIA-compliant replacements.
+  1. Machine-readable design token file (`design-spec.json`) and concise style manual lock strictly to IQVIA 2026 (`V4.0.0`) colors (`#140B42`, `#00A3E0`, `#005587`, `#00BFB3`, `#008F86`, `#43B02A`, `#027223`, `#2B3A42`), `Noto Sans` / `Noto Sans Light` typography, margins, and element spacing.
+  2. Explicit Anti-AI-Slop ruleset enumerates banned patterns (unrequested gradients, floating pill cards, decorative icons/emojis, vague titles, missing source footers, and legacy 2024 styles) with IQVIA 2026-compliant replacements.
   3. Pitch/proposal structural playbook defines standard IQVIA deck flow, action-title phrasing rules, and layout-selection decision matrix.
 **Plans**: TBD
 
 ### Phase 3: Sanitized Master Template & Deck Toolkit
-**Goal**: Build a clean, client-data-free IQVIA `.pptx` master template, reusable programmatic slide builders, and an automated compliance validator.
+**Goal**: Build a clean, client-data-free **IQVIA 2026 (`V4.0.0`)** `.pptx` master template, reusable pure-Python (`python-pptx`) slide builders, and an automated compliance validator.
 **Depends on**: Phase 2
 **Requirements**: [BUILD-01, BUILD-02, BUILD-03]
 **Success Criteria** (what must be TRUE):
-  1. Sanitized IQVIA master `.pptx` template contains verified theme XML, color palette, typography, and core slide layouts with zero client-specific text or images.
-  2. Programmatic builder scripts can construct core IQVIA pitch slide archetypes (Cover, Divider, Executive Summary, Approach/Chevron, Comparison/2x2 Matrix, Data Chart, Timeline, Closing) adhering to design tokens.
-  3. Automated QA/linter script inspects any generated `.pptx` and flags off-palette colors, non-standard fonts/sizes, boundary overflows, or missing chrome/footers.
+  1. Sanitized IQVIA 2026 master `.pptx` template contains verified `V4.0.0` theme XML, color palette, `Noto Sans` typography, and core 2026 slide layouts (`Cover 2026-01`, `Table of Contents-01`, `Divider 2026-02`/`2026-08`, `Closing 2026-01`/`2026-02`, content layouts) with zero client-specific text or images.
+  2. Programmatic pure-Python (`python-pptx`) builder scripts can construct core IQVIA pitch slide archetypes (Cover, TOC, Divider, Executive Summary, Approach/Chevron, Comparison/2x2 Matrix, Data Chart, Timeline, Closing) adhering to 2026 design tokens.
+  3. Automated QA/linter script inspects any generated `.pptx` and flags off-palette colors, non-2026 fonts/sizes, boundary overflows, or missing chrome/footers.
 **Plans**: TBD
 
 ### Phase 4: Shareable Skill Packaging & Distribution
@@ -61,12 +61,13 @@ This project reverse-engineers authentic IQVIA consulting and pitch decks from t
 **Plans**: TBD
 
 ### Phase 5: End-to-End Validation & Visual QA
-**Goal**: Prove that an AI agent using only the shareable skill produces authentic, consulting-grade IQVIA pitch decks that pass visual inspection and automated QA.
+**Goal**: Prove that an AI agent using only the shareable skill produces authentic, consulting-grade IQVIA 2026 pitch decks via a blind page-to-page verbal benchmark against an existing IQVIA 2026 deck plus consultant-fidelity scoring.
 **Depends on**: Phase 4
-**Requirements**: [VERIFY-01, VERIFY-02]
+**Requirements**: [VERIFY-01, VERIFY-02, VERIFY-03]
 **Success Criteria** (what must be TRUE):
-  1. Synthetic pitch decks (e.g., an IQVIA proposal/approach deck and a market assessment pitch) are generated end-to-end using the skill instructions and scripts.
-  2. Every generated slide is rendered to PNG/PDF, passes the compliance linter with zero errors, and passes side-by-side visual review against real IQVIA reference decks.
+  1. Using **only the packaged skill** and a **page-by-page verbal description** of an existing IQVIA 2026 pitch deck (with zero access to the original `.pptx`), the agent generates a complete pitch deck.
+  2. Both the generated deck and the original IQVIA 2026 reference deck are rendered to slide-by-slide PNGs and evaluated via an **apples-to-apples page-by-page visual & structural comparison** with a scored consultant-fidelity rubric (geometry, palette, typography, layout/elements, action-title craft, zero AI-slop).
+  3. All generated slides pass the automated compliance linter with zero errors, and a net-new synthetic IQVIA pitch deck also passes full visual QA.
 **Plans**: TBD
 
 ## Progress
