@@ -1,0 +1,7 @@
+{
+  "name": "iqvia-pitch-deck",
+  "description": "Generate executive IQVIA 2026 (V4.0.0) pitch decks and IQVIA-style slides with zero AI slop.",
+  "version": "1.0.0",
+  "skills": ["./"],
+  "hooks": "./hooks/hooks.json"
+}

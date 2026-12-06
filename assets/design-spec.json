@@ -1,0 +1,297 @@
+{
+  "spec_version": "1.0.0",
+  "template_era": "IQVIA_2026_V4.0.0",
+  "excluded_eras": ["IQVIA_2024_V3.0.0", "IQVIA_2022_V2.0.1"],
+  "canvas": {
+    "aspect_ratio": "16:9",
+    "width_in": 13.3333,
+    "height_in": 7.5,
+    "width_emu": 12192000,
+    "height_emu": 6858000,
+    "width_pt": 960.0,
+    "height_pt": 540.0
+  },
+  "grid": {
+    "margins_in": {
+      "left": 0.421,
+      "right": 0.512,
+      "top": 0.322,
+      "bottom": 0.116,
+      "content_width": 12.4
+    },
+    "zones_in": {
+      "action_title": { "x": 0.421, "y": 0.322, "w": 12.4, "h": 0.84 },
+      "subhead": { "x": 0.421, "y": 1.183, "w": 12.4, "h": 0.44 },
+      "body_no_subhead": { "x": 0.421, "y": 1.407, "w": 12.4, "h": 5.462 },
+      "body_with_subhead": { "x": 0.421, "y": 1.862, "w": 12.4, "h": 5.006 },
+      "footer_source": { "x": 0.421, "y": 6.986, "w": 10.155, "h": 0.37 },
+      "iqvia_logo": { "x": 11.348, "y": 7.148, "w": 1.25, "h": 0.236 },
+      "slide_number": { "x": 12.821, "y": 7.157, "w": 0.386, "h": 0.194 },
+      "top_right_tag": { "x": 11.015, "y": 0.0, "w": 2.318, "h": 0.28 },
+      "top_left_phase_pill": { "x": 0.08, "y": 0.04, "w": 4.15, "h": 0.32 }
+    },
+    "column_blueprints_in": {
+      "two_col_with_subhead": {
+        "gutter": 0.3,
+        "cols": [
+          { "x": 0.421, "y": 1.862, "w": 6.05, "h": 5.006 },
+          { "x": 6.771, "y": 1.862, "w": 6.05, "h": 5.006 }
+        ]
+      },
+      "two_col_no_subhead": {
+        "gutter": 0.3,
+        "cols": [
+          { "x": 0.421, "y": 1.407, "w": 6.05, "h": 5.462 },
+          { "x": 6.771, "y": 1.407, "w": 6.05, "h": 5.462 }
+        ]
+      },
+      "three_col": {
+        "gutter": 0.26,
+        "cols": [
+          { "x": 0.421, "y": 1.862, "w": 3.96, "h": 5.006 },
+          { "x": 4.641, "y": 1.862, "w": 3.96, "h": 5.006 },
+          { "x": 8.861, "y": 1.862, "w": 3.96, "h": 5.006 }
+        ]
+      },
+      "four_col": {
+        "gutter": 0.133,
+        "cols": [
+          { "x": 0.421, "y": 1.862, "w": 3.0, "h": 5.006 },
+          { "x": 3.554, "y": 1.862, "w": 3.0, "h": 5.006 },
+          { "x": 6.687, "y": 1.862, "w": 3.0, "h": 5.006 },
+          { "x": 9.821, "y": 1.862, "w": 3.0, "h": 5.006 }
+        ]
+      },
+      "split_main_callout": {
+        "gutter": 0.278,
+        "main": { "x": 0.421, "y": 1.862, "w": 8.194, "h": 5.006 },
+        "callout": { "x": 8.893, "y": 1.862, "w": 4.117, "h": 5.006 }
+      },
+      "split_50_50_with_bottom_callout": {
+        "left": { "x": 0.421, "y": 1.467, "w": 6.15, "h": 5.347 },
+        "right_top": { "x": 6.82, "y": 1.467, "w": 6.0, "h": 3.95 },
+        "right_bottom_callout": { "x": 6.82, "y": 5.58, "w": 6.0, "h": 1.23 }
+      },
+      "matrix_2x2": {
+        "horiz_gutter": 0.504,
+        "vert_gutter": 0.24,
+        "quadrants": [
+          { "x": 0.421, "y": 1.828, "w": 5.948, "h": 2.383 },
+          { "x": 6.873, "y": 1.828, "w": 5.948, "h": 2.383 },
+          { "x": 0.421, "y": 4.451, "w": 5.948, "h": 2.383 },
+          { "x": 6.873, "y": 4.451, "w": 5.948, "h": 2.383 }
+        ]
+      }
+    }
+  },
+  "colors": {
+    "theme_clrScheme": {
+      "dk1": "#2B3A42",
+      "lt1": "#FFFFFF",
+      "dk2": "#140B42",
+      "lt2": "#F3F3F3",
+      "accent1": "#00A3E0",
+      "accent2": "#005587",
+      "accent3": "#00BFB3",
+      "accent4": "#008F86",
+      "accent5": "#43B02A",
+      "accent6": "#027223",
+      "hlink": "#00A3E0",
+      "folHlink": "#005587"
+    },
+    "off_canvas_master_swatches": {
+      "indigo": "#140B42",
+      "bright_blue": "#00CCFF",
+      "bright_teal": "#0CEFC3",
+      "bright_green": "#79D853",
+      "emerald": "#115454",
+      "magenta": "#C627A6",
+      "plum": "#830065",
+      "red": "#DA291C",
+      "charcoal_5pct": "#F4F4F4"
+    },
+    "official_tint_ladder": {
+      "alpha_transparency_allowed": false,
+      "charcoal": ["#2B3A42", "#606B71", "#959CA0", "#CACED0", "#F4F4F4"],
+      "deep_navy": ["#005587", "#4080A5", "#7FAAC3", "#BFD4E1"],
+      "cyan": ["#00A3E0", "#40BAE8", "#7FD1EF", "#BFE8F7"],
+      "teal": ["#00BFB3", "#40CFC6", "#7FDFD9", "#BFEFEC"],
+      "deep_teal": ["#008F86", "#40A497", "#80C7C3", "#CCE9E7"],
+      "leaf_green": ["#43B02A", "#72C45F", "#A1D794", "#D0EBCA"],
+      "forest_green": ["#027223", "#41955A", "#80B891", "#C0DCC8"],
+      "plum": ["#830065", "#A2408C", "#C17FB2", "#E0BFD8"],
+      "magenta": ["#C627A6", "#DB6CB2", "#E99ECB", "#F5CEE4"]
+    },
+    "surfaces_and_borders": {
+      "canvas_bg": "#FFFFFF",
+      "card_neutral_fill": "#F2F2F2",
+      "card_alt_fill": "#F3F3F3",
+      "card_tint_ice_blue": "#E1EEF9",
+      "card_tint_pale_cyan": "#C6EFFF",
+      "card_tint_cyan_20": "#CCEDF9",
+      "gantt_bar_sky": "#88D4FF",
+      "table_grid_internal": "#CED9DF",
+      "table_border_outer": "#2B3A42",
+      "card_border_subtle": "#CACED0",
+      "slide_number_gray": "#959CA0"
+    },
+    "semantic_and_callout": {
+      "callout_amber_tint": "#FCF0D3",
+      "callout_pale_yellow": "#FEFEDA",
+      "rag_green_fill": "#D7F4D0",
+      "rag_amber_fill": "#FCF0D3",
+      "rag_red_fill": "#FFCCCC",
+      "rag_green_dot": "#43B02A",
+      "rag_red_dot": "#DA291C",
+      "alert_red_highlight": "#C00000",
+      "sweet_spot_quadrant": "#DBFFD6"
+    },
+    "chart_series_palettes": {
+      "series_1": ["#00A3E0"],
+      "series_2": ["#005587", "#00A3E0"],
+      "series_3": ["#005587", "#008F86", "#00A3E0"],
+      "series_4": ["#43B02A", "#008F86", "#005587", "#00A3E0"],
+      "series_5": ["#027223", "#43B02A", "#008F86", "#005587", "#00A3E0"],
+      "series_6": ["#027223", "#43B02A", "#008F86", "#00BFB3", "#005587", "#00A3E0"],
+      "series_7_with_others": ["#C0C0C0", "#027223", "#43B02A", "#008F86", "#00BFB3", "#005587", "#00A3E0"],
+      "doughnut_2slice_kpi": ["#00A3E0", "#C3CFE1"],
+      "doughnut_2slice_teal": ["#00BFB3", "#008F86"],
+      "doughnut_3slice": ["#00A3E0", "#005587", "#43B02A"],
+      "neutral_others": "#C0C0C0",
+      "inactive_slice": "#C3CFE1"
+    },
+    "chevron_phase_sequence": ["#00A3E0", "#005587", "#43B02A", "#00BFB3"]
+  },
+  "typography": {
+    "font_families": {
+      "major": "Noto Sans",
+      "minor": "Noto Sans",
+      "display_light": "Noto Sans Light",
+      "fallbacks_allowed_in_os_render": ["Noto Sans"],
+      "forbidden_legacy_fonts": ["Arial", "Arial Narrow", "Calibri", "Aptos", "Aptos Narrow", "Inter", "Roboto"]
+    },
+    "roles": {
+      "cover_eyebrow": { "font": "Noto Sans", "size_pt": 12.0, "bold": true, "color": "#00CCFF" },
+      "cover_title": { "font": "Noto Sans Light", "size_pt": 44.0, "wrap_size_pt": 32.0, "bold": false, "color": "#FFFFFF" },
+      "cover_client_subhead": { "font": "Noto Sans", "size_pt": 18.0, "bold": false, "color": "#00CCFF" },
+      "cover_date": { "font": "Noto Sans", "size_pt": 14.0, "bold": false, "color": "#FFFFFF" },
+      "cover_legal": { "font": "Noto Sans", "size_pt": 8.0, "bold": false, "color": "#FFFFFF" },
+      "toc_title": { "font": "Noto Sans Light", "size_pt": 32.0, "bold": false, "color": "#140B42" },
+      "toc_item_inactive": { "font": "Noto Sans", "size_pt": 18.0, "bold": false, "color": "#2B3A42", "bullet": "•" },
+      "toc_item_active": { "font": "Noto Sans", "size_pt": 18.0, "bold": true, "color": "#00A3E0", "bullet": "•" },
+      "divider_eyebrow": { "font": "Noto Sans", "size_pt": 12.0, "bold": true, "color": "#005587" },
+      "divider_title": { "font": "Noto Sans Light", "size_pt": 44.0, "bold": false, "color": "#140B42" },
+      "action_title": {
+        "font": "Noto Sans",
+        "size_pt": 24.0,
+        "min_size_pt": 22.0,
+        "bold": true,
+        "color": "#2B3A42",
+        "kicker_prefix_color": "#00A3E0",
+        "kicker_separator": " | "
+      },
+      "subhead": { "font": "Noto Sans", "size_pt": 16.0, "max_size_pt": 20.0, "italic": true, "color": "#005587" },
+      "section_banner": { "font": "Noto Sans", "size_pt": 14.0, "bold": true, "color": "#FFFFFF" },
+      "card_header": { "font": "Noto Sans", "size_pt": 14.0, "range_pt": [12.0, 16.0], "bold": true, "color": "#005587" },
+      "body_bullets": { "font": "Noto Sans", "size_pt": 12.0, "range_pt": [11.0, 14.0], "dense_min_pt": 10.0, "color": "#2B3A42" },
+      "table_header": { "font": "Noto Sans", "size_pt": 12.0, "range_pt": [11.0, 14.0], "bold": true, "color": "#FFFFFF" },
+      "table_cell": { "font": "Noto Sans", "size_pt": 11.0, "range_pt": [10.0, 12.0], "bold": false, "color": "#2B3A42" },
+      "chart_axis_tick": { "font": "Noto Sans", "size_pt": 10.0, "range_pt": [10.0, 11.0], "color": "#2B3A42" },
+      "chart_data_label": { "font": "Noto Sans", "size_pt": 10.0, "range_pt": [8.0, 12.0], "bold": true, "color_on_dark": "#FFFFFF", "color_on_light": "#2B3A42" },
+      "callout_text": { "font": "Noto Sans", "size_pt": 11.5, "range_pt": [11.0, 12.0], "color": "#2B3A42" },
+      "kpi_hero": { "font": "Noto Sans", "size_pt": 32.0, "range_pt": [28.0, 34.0], "bold": true, "color": "#005587" },
+      "footer_source": { "font": "Noto Sans", "size_pt": 8.0, "bold": false, "color": "#2B3A42" },
+      "slide_number": { "font": "Noto Sans", "size_pt": 8.0, "bold": false, "color": "#959CA0" },
+      "closing_title": { "font": "Noto Sans Light", "size_pt": 44.0, "bold": false, "color_light_bg": "#140B42", "color_dark_bg": "#FFFFFF" }
+    }
+  },
+  "layouts_2026": {
+    "covers": ["Cover 2026-01 - IQVIA", "Cover 2026-02 - IQVIA", "Cover 2026-03 - IQVIA", "Cover 2026-04 - IQVIA", "Cover 2026-06 - IQVIA", "Cover 2026-08 - IQVIA", "Cover Co-Brand 2026-10 - IQVIA"],
+    "toc": ["Table of Contents-01 - IQVIA", "Table of Contents-02 - IQVIA", "Table of Contents_Two Column-01 - IQVIA"],
+    "dividers": ["Divider 2026-01 - IQVIA", "Divider 2026-02 - IQVIA", "Divider 2026-07 - IQVIA", "Divider 2026-08 - IQVIA"],
+    "content": [
+      "Title Only - IQVIA",
+      "Title and Subhead_Only - IQVIA",
+      "Title and Content - IQVIA",
+      "Title and Content_Subhead - IQVIA",
+      "Title and Content_Callout Opt1 - IQVIA",
+      "Title and Content_Callout Opt2 - IQVIA",
+      "Two Column - IQVIA",
+      "Two Column_NoSubhead - IQVIA",
+      "Three Column - IQVIA",
+      "Four Column_Heavy Content - IQVIA",
+      "Six Column_Heavy Content - IQVIA",
+      "Logo Only - IQVIA",
+      "Blank - IQVIA"
+    ],
+    "closings": ["Closing 2026-01 - IQVIA", "Closing 2026-02 - IQVIA"]
+  },
+  "components": {
+    "charts": {
+      "native_legend": false,
+      "legend_pattern": "borderless_color_key_table_or_direct_labels",
+      "stacked_column_bar": {
+        "grouping": "stacked",
+        "overlap": 100,
+        "gapWidth": 80,
+        "catAx_line_pt": 0.75,
+        "catAx_color": "#2B3A42",
+        "valAx_visible": false,
+        "gridlines_visible": false,
+        "data_label_pos": "ctr",
+        "suppress_zero_numfmt": "#,##0;;\"\""
+      },
+      "doughnut": {
+        "holeSize_pct": 65,
+        "alt_holeSize_pct": [64, 50]
+      },
+      "line": {
+        "stroke_pt": 1.5,
+        "markers": "none",
+        "dash": "solid"
+      },
+      "bubble": {
+        "border_pt": 1.0,
+        "border_color": "#2B3A42"
+      }
+    },
+    "tables": {
+      "base_style_guid": "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}",
+      "base_style_name": "Medium Style 2 - Accent 1",
+      "header_fills": ["#005587", "#00A3E0", "#140B42", "#C6EFFF"],
+      "row_alternating_fills": ["#FFFFFF", "#F2F2F2"],
+      "highlight_row_fill": "#E1EEF9",
+      "internal_border_pt": 1.0,
+      "internal_border_color": "#CED9DF",
+      "outer_border_pt": 1.0,
+      "outer_border_color": "#2B3A42",
+      "col0_align": "left",
+      "data_col_align": "center",
+      "vertical_align": "middle",
+      "padding_tight_in": { "l": 0.007, "r": 0.007, "t": 0.007, "b": 0.0 },
+      "padding_standard_in": { "l": 0.055, "r": 0.055, "t": 0.015, "b": 0.015 }
+    },
+    "harvey_balls": {
+      "diameters_in": { "compact": 0.205, "medium": 0.299, "large": 0.361 },
+      "stroke_pt": 0.75,
+      "stroke_color": "#2B3A42",
+      "fill_color": "#2B3A42",
+      "arc_start_adj1": 16200000,
+      "arc_end_adj2": { "25": 0, "50": 5400000, "75": 10800000 }
+    },
+    "chevrons": {
+      "first_shape": "homePlate",
+      "next_shape": "chevron",
+      "height_in": { "compact": 0.489, "standard": 0.8 },
+      "separator_stroke_pt": 2.25,
+      "separator_stroke_color": "#FFFFFF",
+      "label_font_pt": 12.0,
+      "label_color": "#FFFFFF"
+    },
+    "corner_radii": {
+      "standard_card_roundRect_adj": 6503,
+      "pill_badge_roundRect_adj": 50000,
+      "avoid_oversized_pill_cards": true
+    }
+  }
+}

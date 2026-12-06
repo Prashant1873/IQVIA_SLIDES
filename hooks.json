@@ -1,0 +1,11 @@
+{
+  "iqvia-style-slides": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python scripts/iqvia_prompt_hook.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
