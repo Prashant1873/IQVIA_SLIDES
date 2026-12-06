@@ -29,10 +29,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Shareable Skill Packaging
 
-- [ ] **SKILL-01**: Author a clean, portable `SKILL.md` following the Agent Skills standard with progressive-disclosure `references/`, `assets/`, and `scripts/` compatible with Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Custom GPT)
-- [ ] **SKILL-02**: Verify zero confidential client data, brand names, logos, or proprietary numbers from `Past Projects/` exist anywhere inside the shareable skill package
-- [ ] **SKILL-03**: Provide clear employee onboarding & distribution artifacts (`README.md`, packaged `.zip`/bundle, and copy-paste/GPT instructions) covering installation across Antigravity, Claude, and ChatGPT
-- [ ] **SKILL-04**: Ensure runtime compatibility across Antigravity, Claude, and ChatGPT (no platform-specific tool names hardcoded in `SKILL.md`, self-contained relative paths, fallback instructions when only Python `python-pptx` sandbox is available)
+- [x] **SKILL-01**: Author a clean, portable `SKILL.md` following the Agent Skills standard with progressive-disclosure `references/`, `assets/`, and `scripts/` compatible with Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Custom GPT)
+- [x] **SKILL-02**: Verify zero confidential client data, brand names, logos, or proprietary numbers from `Past Projects/` exist anywhere inside the shareable skill package
+- [x] **SKILL-03**: Provide clear employee onboarding & distribution artifacts (`README.md`, packaged `.zip`/bundle, and copy-paste/GPT instructions) covering installation across Antigravity, Claude, and ChatGPT
+- [x] **SKILL-04**: Ensure runtime compatibility across Antigravity, Claude, and ChatGPT (no platform-specific tool names hardcoded in `SKILL.md`, self-contained relative paths, fallback instructions when only Python `python-pptx` sandbox is available)
 
 ### Validation & Visual QA
 
@@ -73,10 +73,10 @@ Deferred to future release. Tracked but not in current roadmap.
 | BUILD-01 | Phase 3 | Complete |
 | BUILD-02 | Phase 3 | Complete |
 | BUILD-03 | Phase 3 | Complete |
-| SKILL-01 | Phase 4 | Pending |
-| SKILL-02 | Phase 4 | Pending |
-| SKILL-03 | Phase 4 | Pending |
-| SKILL-04 | Phase 4 | Pending |
+| SKILL-01 | Phase 4 | Complete |
+| SKILL-02 | Phase 4 | Complete |
+| SKILL-03 | Phase 4 | Complete |
+| SKILL-04 | Phase 4 | Complete |
 | VERIFY-01 | Phase 5 | Pending |
 | VERIFY-02 | Phase 5 | Pending |
 | VERIFY-03 | Phase 5 | Pending |
