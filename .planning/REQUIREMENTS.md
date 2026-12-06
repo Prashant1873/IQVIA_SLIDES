@@ -17,9 +17,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Brand Specification & Anti-AI-Slop Rules
 
-- [ ] **SPEC-01**: Produce a canonical **IQVIA 2026 (`V4.0.0`)** Brand & Design Specification (`design-spec.json` + human-readable style guide) encoding exact tokens for colors (`#140B42`, `#00A3E0`, `#005587`, `#00BFB3`, `#008F86`, `#43B02A`, `#027223`, `#2B3A42`), typography (`Noto Sans` / `Noto Sans Light`), spacing, and slide geometry — excluding legacy 2024 (`V3.0.0`) templates
-- [ ] **SPEC-02**: Define an explicit Anti-AI-Slop ruleset banning common LLM slide anti-patterns (unrequested neon gradients, oversized rounded-pill cards, decorative emojis/icons, generic 3-column fluff, missing action titles, missing source lines)
-- [ ] **SPEC-03**: Document IQVIA pitch & proposal narrative grammar (pyramid principle, action-title syntax, proposal flow vs. market assessment/strategy deck flow, slide density norms)
+- [x] **SPEC-01**: Produce a canonical **IQVIA 2026 (`V4.0.0`)** Brand & Design Specification (`design-spec.json` + human-readable style guide) encoding exact tokens for colors (`#140B42`, `#00A3E0`, `#005587`, `#00BFB3`, `#008F86`, `#43B02A`, `#027223`, `#2B3A42`), typography (`Noto Sans` / `Noto Sans Light`), spacing, and slide geometry — excluding legacy 2024 (`V3.0.0`) templates
+- [x] **SPEC-02**: Define an explicit Anti-AI-Slop ruleset banning common LLM slide anti-patterns (unrequested neon gradients, oversized rounded-pill cards, decorative emojis/icons, generic 3-column fluff, missing action titles, missing source lines)
+- [x] **SPEC-03**: Document IQVIA pitch & proposal narrative grammar (pyramid principle, action-title syntax, proposal flow vs. market assessment/strategy deck flow, slide density norms)
 
 ### Template & Generation Toolkit
 
@@ -67,9 +67,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | FORENSIC-03 | Phase 1 | Complete |
 | FORENSIC-04 | Phase 1 | Complete |
 | FORENSIC-05 | Phase 1 | Complete |
-| SPEC-01 | Phase 2 | Pending |
-| SPEC-02 | Phase 2 | Pending |
-| SPEC-03 | Phase 2 | Pending |
+| SPEC-01 | Phase 2 | Complete |
+| SPEC-02 | Phase 2 | Complete |
+| SPEC-03 | Phase 2 | Complete |
 | BUILD-01 | Phase 3 | Pending |
 | BUILD-02 | Phase 3 | Pending |
 | BUILD-03 | Phase 3 | Pending |
