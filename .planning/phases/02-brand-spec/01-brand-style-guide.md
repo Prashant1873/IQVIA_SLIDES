@@ -42,9 +42,15 @@
 | `accent5` | **`#43B02A`** | Leaf Green (Phase 3 chevrons, positive RAG, chart series) |
 | `accent6` | **`#027223`** | Forest Green (secondary green chart series, credentials badges) |
 
-### Surfaces, Borders & Semantic Tokens
-- **Neutral Cards & Table Alternating Rows:** `#F2F2F2` (modal card & zebra row fill), `#CED9DF` (`1.0 pt` internal table grid), `#CACED0` (`1.5 pt` outlined card border), `#959CA0` (`8 pt` slide number).
-- **Ice-Blue / Cyan Tints:** `#E1EEF9` (total/highlight rows & takeaway strips), `#C6EFFF` (light-tint headers), `#CCEDF9` (objective banners), `#88D4FF` (Gantt `homePlate` duration bars), `#00CCFF` (dark-cover eyebrows & glowing arc accents).
+### Surfaces, Borders & Official Tint Ladder (`100% / 75% / 50% / 25%`)
+Per IQVIA `V4.0.0` official template guidance: **never use shape alpha transparency** (transparent fills render inconsistently in print/PDF exports). Use solid lighter tint hexes instead:
+- **Charcoal:** `#2B3A42` (`100%`) → `#606B71` (`75%`) → `#959CA0` (`50%`, slide numbers) → `#CACED0` (`25%`, card borders) → `#F4F4F4` (`5%`)
+- **Deep Navy:** `#005587` (`100%`) → `#4080A5` (`75%`) → `#7FAAC3` (`50%`) → `#BFD4E1` (`25%`)
+- **Cyan:** `#00A3E0` (`100%`) → `#40BAE8` (`75%`) → `#7FD1EF` (`50%`) → `#BFE8F7` (`25%`)
+- **Teal / Deep Teal:** `#00BFB3` → `#40CFC6` → `#7FDFD9` → `#BFEFEC` | `#008F86` → `#40A497` → `#80C7C3` → `#CCE9E7`
+- **Leaf / Forest Green:** `#43B02A` → `#72C45F` → `#A1D794` → `#D0EBCA` | `#027223` → `#41955A` → `#80B891` → `#C0DCC8`
+- **Secondary Plum / Magenta:** `#830065` → `#A2408C` → `#C17FB2` → `#E0BFD8` | `#C627A6` → `#DB6CB2` → `#E99ECB` → `#F5CEE4`
+- **Neutral Cards & Table Grid:** `#F2F2F2` (modal card & zebra row fill), `#CED9DF` (`1.0 pt` internal table grid), `#E1EEF9` (highlight rows), `#C6EFFF` / `#CCEDF9` (light-tint headers/banners), `#88D4FF` (Gantt bars).
 - **Semantic Callouts & RAG:** `#FCF0D3` (amber callout speech boxes / medium RAG), `#D7F4D0` (green RAG pass / `#DBFFD6` 2×2 sweet spot), `#FFCCCC` (red RAG alert), `#C00000` / `#DA291C` (focus frame / caveat text), `#C0C0C0` (`Others` chart category).
 
 ---

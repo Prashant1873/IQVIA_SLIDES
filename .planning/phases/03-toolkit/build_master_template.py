@@ -17,7 +17,7 @@ from pathlib import Path
 
 from pptx import Presentation
 
-SOURCE_PPTX = Path("Past Projects/Brand Diagnosis_Anti-allergy market assessment_vP.pptx")
+SOURCE_PPTX = Path("Past Projects/temp.pptx")
 OUTPUT_PPTX = Path("toolkit/assets/iqvia_2026_master.pptx")
 
 CLIENT_STRINGS = [
@@ -42,6 +42,8 @@ FORBIDDEN_KEYWORDS = [
     "aditi",
     "mahek",
     "brand diagnosis",
+    "prashant",
+    "mani shukla",
 ]
 
 STRIP_PREFIXES = (

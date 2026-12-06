@@ -110,6 +110,18 @@
       "red": "#DA291C",
       "charcoal_5pct": "#F4F4F4"
     },
+    "official_tint_ladder": {
+      "alpha_transparency_allowed": false,
+      "charcoal": ["#2B3A42", "#606B71", "#959CA0", "#CACED0", "#F4F4F4"],
+      "deep_navy": ["#005587", "#4080A5", "#7FAAC3", "#BFD4E1"],
+      "cyan": ["#00A3E0", "#40BAE8", "#7FD1EF", "#BFE8F7"],
+      "teal": ["#00BFB3", "#40CFC6", "#7FDFD9", "#BFEFEC"],
+      "deep_teal": ["#008F86", "#40A497", "#80C7C3", "#CCE9E7"],
+      "leaf_green": ["#43B02A", "#72C45F", "#A1D794", "#D0EBCA"],
+      "forest_green": ["#027223", "#41955A", "#80B891", "#C0DCC8"],
+      "plum": ["#830065", "#A2408C", "#C17FB2", "#E0BFD8"],
+      "magenta": ["#C627A6", "#DB6CB2", "#E99ECB", "#F5CEE4"]
+    },
     "surfaces_and_borders": {
       "canvas_bg": "#FFFFFF",
       "card_neutral_fill": "#F2F2F2",

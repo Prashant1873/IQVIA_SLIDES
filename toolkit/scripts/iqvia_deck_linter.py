@@ -118,7 +118,11 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                 if b_in > 6.95:
                     add_issue(errors, "B-12", s_idx, f"Shape {shp.name!r} bottom={b_in:.2f}in overlaps footer zone (>6.95in)")
 
-            # Text checks: B-04 (emojis), B-11 (fonts), palette
+            # Text checks: B-04 (emojis), B-11 (fonts), B-13 (no alpha transparency on fills), palette
+            sp_pr = shp._element.find("{http://schemas.openxmlformats.org/presentationml/2006/main}spPr")
+            if not is_special and sp_pr is not None:
+                if sp_pr.findall(".//{http://schemas.openxmlformats.org/drawingml/2006/main}alpha"):
+                    add_issue(warnings, "B-13", s_idx, f"Shape {shp.name!r} uses alpha transparency; use solid IQVIA tint hex instead")
             if shp.has_text_frame:
                 for p in shp.text_frame.paragraphs:
                     if EMOJI_RE.search(p.text):

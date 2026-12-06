@@ -20,6 +20,7 @@
 | **B-10** | **Missing Slide Chrome (Footer, Logo, Slide Number) or Off-Grid Coordinates** | Looks unfinished or stitched together from random templates | Every content slide MUST preserve the footer `[0.421, 6.986]` (`8 pt` `#2B3A42` with `Source:` / breadcrumb), IQVIA logo `[11.348, 7.148, 1.250, 0.236]`, and slide number `[12.821, 7.157]` (`8 pt` `#959CA0`) |
 | **B-11** | **Non-Standard Fonts or Sizes** (`Inter`, `Roboto`, `Calibri`, `Aptos`, `Arial`, `28 pt` un-overridden action titles, `>16 pt` body bullets) | Breaks typography scale and wraps awkwardly across Windows/macOS | Enforce **`Noto Sans`** / **`Noto Sans Light`** strictly; keep action titles at `24 pt` (`22 pt` max wrap), body at `11–14 pt`, and footers at `8 pt` |
 | **B-12** | **Text Overflow & Overlapping Elements** (bullet lists spilling below `y = 6.868 in` onto footer chrome, or shapes extending past `x = 12.821 in`) | Instant visual defect in client meetings | Strictly constrain all content inside `[0.421, 1.407, 12.400, 5.462]` (or `y=1.862, h=5.006` with subhead) |
+| **B-13** | **Alpha Transparency on Content Shapes** (PowerPoint shape fill transparency slider `<a:alpha>`) | Per IQVIA `V4.0.0` guidance, transparent fills fail to print/export cleanly to PDF | Use solid official `75% / 50% / 25%` tint hexes from `design-spec.json` (`official_tint_ladder`) instead |
 
 ---
 
