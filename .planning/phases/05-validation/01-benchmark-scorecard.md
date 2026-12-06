@@ -134,8 +134,28 @@ Both Round 2 decks generated **100% natively via `generate_from_json.py`** (`9/9
 
 ---
 
-## 7. Final Multi-Deck Sign-Off
+## 7. Iteration 3 — Multi-Chart Toolkit (`blind_charts_r2.pptx`, 9 Slides)
 
-- **Iteration 1 (Bayer Approach Pitch & Net-New Oncology Readout):** **`95.2 / 100`** (Blind, 13 slides) and **`96.0 / 100`** (Net-New, 8 slides) — re-verified `0` errors / `0` warnings after Iteration 2 updates.
+Audited all remaining IQVIA 2026 sample decks in `Past Projects/` (`Anti-allergy market assessment_20072026 (1).pptx` + `IOC Meeting_Module 1_DRL Competitor Benchmarking_08092026.pptx`) and equipped the skill with dedicated IQVIA chart tools for **Line Graphs**, **Grouped/Stacked/100%/Waterfall Bar & Column Charts**, **Doughnut KPI Splits**, **2-Row 6/8-Panel Small Multiples Grids**, **Trend CAGR Pills & Rails**, and **Top Breadcrumb Trackers**:
+
+| Slide | Chart / Archetype Tested | Method (`generate_from_json.py`) | Final Score | Visual QA & Fix Notes |
+|---:|---|---|---:|---|
+| **1** | Cover | `cover` (`Cover 2026-08`) | **95** | Clean dark indigo cover with uppercase `MARKET ANALYTICS` eyebrow |
+| **2** | Stacked Column + Doughnut Combo | `small_multiples` (`column_stacked` + `doughnut`) | **96** | Sloping `+8% p.a.` CAGR pill, `totals`, doughnut slice coloring + `center_kpi: "90%"`; fixed `0"%"` vs auto-scaling (`90% / 10%`) |
+| **3** | Stacked Segment Chart + CAGR Rail + Table | `bar_chart` (`column_stacked` + `cagr_column`) | **97** | Fixed trailing decimal dots (`#,##0`), top-right `COMBINATION` tag, `+9% p.a.` pill, `Val \| Vol CAGR` rail, green RAG table, callout |
+| **4** | Waterfall Driver Bridge + KPI Table | `bar_chart` (`kind: "waterfall"`) | **96** | Invisible spacer `_Base` series + suppressed labels, `#005587` totals (`400`, `549`), green positive (`+112`, `+48`, `+15`), red negative (`-26`) |
+| **5** | Quarterly Seasonality Line Graph | `line_chart` | **96** | Crisp `1.75 pt` markerless lines, centered Q4 dashed `highlight_windows` via `(idx+0.5)/N`, bottom `—` line-key legend, amber callout |
+| **6** | 2×3 6-Panel Small Multiples + Sidebar | `small_multiples` (`cols: 3`, `sidebar`) | **97** | `2×3` `column_stacked_100` panels with totals & CAGR pills, single bottom legend, full-height `#FCF0D3` insights sidebar, top-right tag |
+| **7** | Clustered Columns + Breadcrumb Bar | `bar_chart` (`column_clustered`, `breadcrumb_tabs`) | **96** | Multi-series clustered bars, top-left segmented `Commercial Scale` active tracker pill, 5-col peer table (`rag_cells`) + callout |
+| **8** | 10-Week Analytics Rollout Gantt | `gantt_timeline` | **97** | Clean W1–W10 Gantt with `lgDash` gates, `workshop`/`interim`/`final` milestones, and `governance_note` strip |
+| **9** | Closing | `closing` (`Closing 2026-02`) | **96** | Clean `#140B42` `"Thank You"` |
+| **Avg** | **9-Slide Multi-Chart Showcase** | **9/9 Pure JSON (`0` patches)** | **96.2** | **Restored `add_2x2_matrix_slide`, added `references/chart-cookbook.md`, 0 errors / 0 warnings** |
+
+---
+
+## 8. Final Multi-Deck Sign-Off
+
+- **Iteration 1 (Bayer Approach Pitch & Net-New Oncology Readout):** **`95.2 / 100`** (Blind, 13 slides) and **`96.0 / 100`** (Net-New, 8 slides) — `0` errors / `0` warnings.
 - **Iteration 2 (Helios Kick-Off/Workplan & Brand Diagnosis/IOC Readout):** **`96.2 / 100`** (KO, 9/9 native JSON) and **`96.2 / 100`** (BrandDiag/IOC, 11/11 native JSON) — **`0` errors, `0` warnings**.
-- **Automated Test & Distribution Audit:** `toolkit/tests/test_toolkit.py` (`13 slides, 0 errors, 0 warnings`, caught `B-04, B-05, B-06, B-10, B-11`) and `package_and_audit.py` (`dist/iqvia-pitch-deck.zip`, `2,350,000 bytes`, `14` shareable files scanned, `0` confidential leaks, JSON CLI verified) passed cleanly.
+- **Iteration 3 (Multi-Chart Market & Commercial Analytics Showcase):** **`96.2 / 100`** (9/9 native JSON across Line, Clustered/Stacked/Waterfall Bar, Doughnut, 2×3 Small Multiples, and Gantt) — **`0` errors, `0` warnings**.
+- **Automated Test & Distribution Audit:** `toolkit/tests/test_toolkit.py` (`13 slides, 0 errors, 0 warnings`, caught `B-04, B-05, B-06, B-10, B-11`) and `package_and_audit.py` (`dist/iqvia-pitch-deck.zip`, `2,357,770 bytes`, `15` shareable files scanned, `0` confidential leaks, JSON CLI verified) passed cleanly.

@@ -31,6 +31,8 @@ DISPATCH_MAP = {
     "process_steps": "add_process_steps_slide",
     "action_rows": "add_action_rows_slide",
     "bubble_quadrant": "add_bubble_quadrant_slide",
+    "line_chart": "add_line_chart_slide",
+    "bar_chart": "add_bar_chart_slide",
     "small_multiples": "add_small_multiples_slide",
     "gantt_timeline": "add_gantt_timeline_slide",
     "case_study": "add_case_study_slide",
@@ -69,8 +71,10 @@ def build_deck_from_spec(spec: dict[str, Any], out_path: str | Path) -> dict[str
                     kwargs[tbl_key]["rag_cells"] = _fix_rag_keys(kwargs[tbl_key]["rag_cells"])
                 if isinstance(kwargs[tbl_key].get("merge_spans"), list):
                     kwargs[tbl_key]["merge_spans"] = [tuple(c) for c in kwargs[tbl_key]["merge_spans"]]
-        for tkey in ("callout", "takeaway_strip", "corner_tag"):
-            if isinstance(kwargs.get(tkey), list):
+        for tkey in ("callout", "takeaway_strip", "corner_tag", "breadcrumb_tabs"):
+            if isinstance(kwargs.get(tkey), list) and tkey != "callout":
+                kwargs[tkey] = tuple(kwargs[tkey])
+            elif tkey == "callout" and isinstance(kwargs.get(tkey), list) and len(kwargs[tkey]) == 2 and all(isinstance(x, str) for x in kwargs[tkey]):
                 kwargs[tkey] = tuple(kwargs[tkey])
         for lkey in ("contacts", "legend_groups", "shared_legend", "merge_spans"):
             if isinstance(kwargs.get(lkey), list):

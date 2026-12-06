@@ -16,7 +16,7 @@ from lxml import etree
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_TICK_LABEL_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
@@ -73,6 +73,18 @@ INACTIVE_SLICE = "#C3CFE1"
 
 CHEVRON_CYCLE = [CYAN, DEEP_NAVY, GREEN, TEAL]
 COLUMN_HEADER_CYCLE = [DEEP_NAVY, CYAN, DEEP_TEAL, GREEN]
+
+_XL_CHART_MAP = {
+    "column_clustered": XL_CHART_TYPE.COLUMN_CLUSTERED,
+    "column_stacked": XL_CHART_TYPE.COLUMN_STACKED,
+    "column_stacked_100": XL_CHART_TYPE.COLUMN_STACKED_100,
+    "bar_clustered": XL_CHART_TYPE.BAR_CLUSTERED,
+    "bar_stacked": XL_CHART_TYPE.BAR_STACKED,
+    "bar_stacked_100": XL_CHART_TYPE.BAR_STACKED_100,
+    "waterfall": XL_CHART_TYPE.COLUMN_STACKED,
+    "line": XL_CHART_TYPE.LINE,
+    "doughnut": XL_CHART_TYPE.DOUGHNUT,
+}
 
 
 def rgb(hex_color: str) -> RGBColor:
@@ -355,6 +367,27 @@ class IQVIADeckBuilder:
         _set_run_font(r, name="Noto Sans", size_pt=11.0, bold=True, color_hex=WHITE)
         return shp
 
+    def add_breadcrumb_tabs(
+        self, slide: Any, tabs: Sequence[str], active_index: int = 0
+    ) -> None:
+        """Draw IQVIA top-left segmented section breadcrumb pills at `y=0.04 in`."""
+        x = 0.08
+        for idx, label in enumerate(tabs):
+            w = min(2.60, max(1.45, 0.28 + 0.095 * len(label)))
+            shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(0.04), Inches(w), Inches(0.28))
+            _set_shape_fill(shp, CYAN if idx == active_index else "#D9D9D9")
+            _set_shape_border(shp, WHITE, 1.0)
+            tf = shp.text_frame
+            tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            tf.margin_left = Inches(0.08)
+            tf.margin_right = Inches(0.06)
+            p = tf.paragraphs[0]
+            p.alignment = PP_ALIGN.LEFT
+            r = p.add_run()
+            r.text = label
+            _set_run_font(r, name="Noto Sans", size_pt=10.5, bold=True, color_hex=WHITE)
+            x += w + 0.02
+
     def _new_content_slide(
         self,
         eyebrow: str | None,
@@ -363,6 +396,7 @@ class IQVIADeckBuilder:
         subhead: str | None = None,
         footer: str | None = None,
         corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
     ) -> tuple[Any, float]:
         lay_name = "Title and Subhead_Only - IQVIA" if subhead else "Title Only - IQVIA"
         slide = self.prs.slides.add_slide(self.layout(lay_name))
@@ -372,6 +406,8 @@ class IQVIADeckBuilder:
         self.set_footer(slide, footer)
         if corner_tag:
             self.add_corner_tag(slide, corner_tag[0], corner_tag[1])
+        if breadcrumb_tabs:
+            self.add_breadcrumb_tabs(slide, breadcrumb_tabs[0], breadcrumb_tabs[1])
         body_top = 1.862 if subhead else 1.407
         return slide, body_top
 
@@ -383,10 +419,16 @@ class IQVIADeckBuilder:
         subhead: str | None = None,
         footer: str | None = None,
         corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
     ) -> tuple[Any, float]:
         """Public helper returning `(slide, body_top_in)` on `Title Only - IQVIA` with chrome set."""
         return self._new_content_slide(
-            eyebrow, takeaway, subhead=subhead, footer=footer, corner_tag=corner_tag
+            eyebrow,
+            takeaway,
+            subhead=subhead,
+            footer=footer,
+            corner_tag=corner_tag,
+            breadcrumb_tabs=breadcrumb_tabs,
         )
 
     def add_legend_strip(
@@ -399,8 +441,9 @@ class IQVIADeckBuilder:
         items: Sequence[tuple[str, str]],
         size_pt: float = 9.5,
         h: float = 0.26,
+        marker: str = "square",
     ) -> Any:
-        """Draw a crisp borderless horizontal color-key legend strip without cell grid borders."""
+        """Draw a crisp borderless horizontal color-key legend strip (`marker='square' | 'line'`)."""
         tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
         tf = tb.text_frame
         tf.word_wrap = True
@@ -408,17 +451,18 @@ class IQVIADeckBuilder:
         tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
         p = tf.paragraphs[0]
         p.alignment = PP_ALIGN.CENTER
+        sym = "— " if marker == "line" else "■ "
         for idx, (label, c_hex) in enumerate(items):
             if idx > 0:
                 sp = p.add_run()
                 sp.text = "     "
                 _set_run_font(sp, name="Noto Sans", size_pt=size_pt, color_hex=CHARCOAL)
             dot = p.add_run()
-            dot.text = "■ "
+            dot.text = sym
             _set_run_font(dot, name="Noto Sans", size_pt=size_pt, bold=True, color_hex=c_hex)
             txt = p.add_run()
             txt.text = label
-            _set_run_font(txt, name="Noto Sans", size_pt=size_pt, bold=True, color_hex=CHARCOAL)
+            _set_run_font(txt, name="Noto Sans", size_pt=size_pt, bold=(marker != "line"), color_hex=CHARCOAL)
         return tb
 
     def add_table(self, slide: Any, **kwargs: Any) -> Any:
@@ -1272,20 +1316,20 @@ class IQVIADeckBuilder:
 
         # Native Chart
         kind = chart_spec.get("kind", "column_stacked")
-        norm_series = _normalize_chart_series(series_list, kind)
-        chart_data = CategoryChartData()
-        chart_data.categories = chart_spec["categories"]
-        for s_name, s_vals in norm_series:
-            chart_data.add_series(s_name, s_vals)
-        xl_type = {
-            "column_stacked": XL_CHART_TYPE.COLUMN_STACKED,
-            "column_stacked_100": XL_CHART_TYPE.COLUMN_STACKED_100,
-            "bar_stacked": XL_CHART_TYPE.BAR_STACKED,
-            "bar_stacked_100": XL_CHART_TYPE.BAR_STACKED_100,
-            "bar_clustered": XL_CHART_TYPE.BAR_CLUSTERED,
-            "line": XL_CHART_TYPE.LINE,
-            "doughnut": XL_CHART_TYPE.DOUGHNUT,
-        }[kind]
+        if kind == "waterfall" and chart_spec.get("waterfall_steps"):
+            cats, wf_series, wf_colors = _build_waterfall_series(chart_spec["waterfall_steps"])
+            chart_data = CategoryChartData()
+            chart_data.categories = cats
+            for s_name, s_vals in wf_series:
+                chart_data.add_series(s_name, s_vals)
+            colors = wf_colors
+        else:
+            norm_series = _normalize_chart_series(series_list, kind, chart_spec.get("data_label_fmt"))
+            chart_data = CategoryChartData()
+            chart_data.categories = chart_spec["categories"]
+            for s_name, s_vals in norm_series:
+                chart_data.add_series(s_name, s_vals)
+        xl_type = _XL_CHART_MAP[kind]
 
         ch_h = (y0 + pane_h - 0.12) - chart_top
         graphic = slide.shapes.add_chart(
@@ -1294,7 +1338,7 @@ class IQVIADeckBuilder:
         chart = graphic.chart
         chart.has_legend = False
         chart.has_title = False
-        default_fmt = "0%" if kind.endswith("_100") else "#,##0"
+        default_fmt = "0%" if kind.endswith("_100") else "#,##0.##"
         _style_iqvia_chart(
             chart,
             kind,
@@ -1302,6 +1346,8 @@ class IQVIADeckBuilder:
             chart_spec.get("data_label_fmt", default_fmt),
             reverse_categories=chart_spec.get("reverse_categories", kind.startswith("bar_")),
             point_colors=chart_spec.get("point_colors"),
+            show_markers=bool(chart_spec.get("show_markers", False)),
+            hide_val_axis=bool(chart_spec.get("hide_val_axis", True)),
         )
 
         # Other side: Table + Optional Callout
@@ -1355,11 +1401,15 @@ class IQVIADeckBuilder:
         takeaway_strip: tuple[str, str] | None = None,
         sidebar: dict[str, Any] | None = None,
         total_row: bool = False,
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
         subhead: str | None = None,
         footer: str | None = None,
     ) -> Any:
         """Build structured consulting table with optional Harvey balls, RAG tints, merged cells, and sidebar."""
-        slide, y0 = self._new_content_slide(eyebrow, takeaway, subhead=subhead, footer=footer)
+        slide, y0 = self._new_content_slide(
+            eyebrow, takeaway, subhead=subhead, footer=footer, corner_tag=corner_tag, breadcrumb_tabs=breadcrumb_tabs
+        )
         strip_h = 0.72 if takeaway_strip else 0.0
         tbl_h = (6.86 - y0) - (strip_h + 0.16 if takeaway_strip else 0.0)
         tbl_w = 8.92 if sidebar else 12.400
@@ -1477,14 +1527,40 @@ class IQVIADeckBuilder:
         eyebrow: str | None,
         takeaway: str,
         quadrants: Sequence[dict[str, Any]],
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
         subhead: str | None = None,
         footer: str | None = None,
     ) -> Any:
-        slide, y0 = self._new_content_slide(eyebrow, takeaway, subhead=subhead, footer=footer)
+        slide, y0 = self._new_content_slide(
+            eyebrow, takeaway, subhead=subhead, footer=footer, corner_tag=corner_tag, breadcrumb_tabs=breadcrumb_tabs
+        )
         hg = 0.40
         vg = 0.24
         qw = (12.400 - hg) / 2.0
         qh = (6.86 - y0 - vg) / 2.0
+        for i, q in enumerate(quadrants[:4]):
+            col_i, row_i = i % 2, i // 2
+            x = 0.421 + col_i * (qw + hg)
+            y = y0 + row_i * (qh + vg)
+            accent = q.get("color", COLUMN_HEADER_CYCLE[i % len(COLUMN_HEADER_CYCLE)])
+            card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(qw), Inches(qh))
+            _set_shape_fill(card, LIGHT_GRAY)
+            _set_shape_border(card, None)
+            bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(qw), Inches(0.38))
+            _set_shape_fill(bar, accent)
+            _set_shape_border(bar, None)
+            btf = bar.text_frame
+            btf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            btf.margin_left = Inches(0.14)
+            br = btf.paragraphs[0].add_run()
+            br.text = q["header"]
+            _set_run_font(br, name="Noto Sans", size_pt=12.5, bold=True, color_hex=WHITE)
+
+            tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y + 0.46), Inches(qw - 0.28), Inches(qh - 0.56))
+            _write_rich_paragraphs(tb.text_frame, q.get("bullets", []), size_pt=11.5, color_hex=CHARCOAL, bullet=True, space_after_pt=4.0)
+        return slide
+
     def add_process_steps_slide(
         self,
         *,
@@ -1493,11 +1569,15 @@ class IQVIADeckBuilder:
         steps: Sequence[dict[str, Any]],
         banner: str | None = None,
         direction: str = "vertical",
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
         subhead: str | None = None,
         footer: str | None = None,
     ) -> Any:
         """Build IQVIA Sequential Process / Methodology Flow (`direction='vertical' | 'horizontal'`)."""
-        slide, y0 = self._new_content_slide(eyebrow, takeaway, subhead=subhead, footer=footer)
+        slide, y0 = self._new_content_slide(
+            eyebrow, takeaway, subhead=subhead, footer=footer, corner_tag=corner_tag, breadcrumb_tabs=breadcrumb_tabs
+        )
         if banner:
             ban = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(12.400), Inches(0.42))
             _set_shape_fill(ban, DEEP_NAVY)
@@ -1885,21 +1965,338 @@ class IQVIADeckBuilder:
             _write_rich_paragraphs(ftf, [footnote], size_pt=9.0, color_hex=CHARCOAL, bullet=False)
         return slide
 
+    def add_line_chart_slide(
+        self,
+        *,
+        eyebrow: str | None,
+        takeaway: str,
+        categories: Sequence[str],
+        series: Sequence[tuple[str, Sequence[float]]],
+        chart_title: str | None = None,
+        colors: Sequence[str] | None = None,
+        data_label_fmt: str = "#,##0.0",
+        show_markers: bool = False,
+        hide_val_axis: bool = True,
+        highlight_windows: Sequence[dict[str, Any]] | None = None,
+        callout: Any = None,
+        callout_position: str = "inside",
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
+        subhead: str | None = None,
+        footer: str | None = None,
+    ) -> Any:
+        """Build IQVIA Multi-Series Line Graph slide (seasonality, volume/Rx trajectories).
+
+        Supports optional dashed highlight windows (`highlight_windows`), centered bottom
+        color-line key legend (`NO_LEGEND` native), bold data labels, and `#FCF0D3` callout.
+        """
+        slide, y0 = self._new_content_slide(
+            eyebrow,
+            takeaway,
+            subhead=subhead,
+            footer=footer,
+            corner_tag=corner_tag,
+            breadcrumb_tabs=breadcrumb_tabs,
+        )
+        split_right = bool(callout and callout_position == "right")
+        card_w = 8.95 if split_right else 12.400
+        bot_callout_h = 0.86 if (callout and callout_position == "bottom") else 0.0
+        card_h = (6.86 - y0) - (bot_callout_h + 0.14 if bot_callout_h else 0.0)
+
+        card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(card_w), Inches(card_h))
+        _set_shape_fill(card, LIGHT_GRAY)
+        _set_shape_border(card, None)
+
+        ch_top = y0 + 0.10
+        if chart_title:
+            ttb = slide.shapes.add_textbox(Inches(0.58), Inches(ch_top), Inches(card_w - 0.32), Inches(0.32))
+            tp = ttb.text_frame.paragraphs[0]
+            tp.alignment = PP_ALIGN.CENTER
+            tr = tp.add_run()
+            tr.text = chart_title
+            _set_run_font(tr, name="Noto Sans", size_pt=12.5, bold=True, color_hex=CHARCOAL)
+            ch_top += 0.34
+
+        leg_h = 0.30 if len(series) > 1 else 0.0
+        ch_h = (y0 + card_h - leg_h - 0.12) - ch_top
+        s_colors = list(colors or [CYAN, DEEP_NAVY, DEEP_TEAL, GREEN, CHARCOAL])
+
+        chart_data = CategoryChartData()
+        chart_data.categories = categories
+        for s_name, s_vals in series:
+            chart_data.add_series(s_name, [float(v) for v in s_vals])
+
+        graphic = slide.shapes.add_chart(
+            XL_CHART_TYPE.LINE, Inches(0.56), Inches(ch_top), Inches(card_w - 0.28), Inches(ch_h), chart_data
+        )
+        chart = graphic.chart
+        chart.has_legend = False
+        chart.has_title = False
+        _style_iqvia_chart(
+            chart,
+            "line",
+            s_colors,
+            data_label_fmt,
+            show_markers=show_markers,
+            hide_val_axis=hide_val_axis,
+            label_pt=10.0,
+        )
+
+        # Optional dashed peak/inflection highlight frames centered on category slots
+        if highlight_windows and len(categories) > 1:
+            cat_idx = {str(c): i for i, c in enumerate(categories)}
+            plot_x = 0.56 + 0.16
+            plot_w = card_w - 0.28 - 0.32
+            n_cats = len(categories)
+            for hw in highlight_windows:
+                s_i = cat_idx.get(str(hw.get("start_cat")), hw.get("start_idx", 0))
+                e_i = cat_idx.get(str(hw.get("end_cat")), hw.get("end_idx", n_cats - 1))
+                cx1 = plot_x + ((s_i + 0.5) / n_cats) * plot_w
+                cx2 = plot_x + ((e_i + 0.5) / n_cats) * plot_w
+                pad_x = max(0.32, (plot_w / n_cats) * 0.48)
+                x1 = max(0.56, cx1 - pad_x)
+                x2 = min(0.421 + card_w - 0.14, cx2 + pad_x)
+                hy = ch_top + float(hw.get("top_frac", 0.02)) * ch_h
+                hh = float(hw.get("height_frac", 0.42)) * ch_h
+                hframe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x1), Inches(hy), Inches(max(0.45, x2 - x1)), Inches(hh))
+                _set_shape_fill(hframe, None)
+                _set_shape_border(hframe, hw.get("color", "#DA291C"), 1.5, dash="dash")
+
+        if len(series) > 1:
+            self.add_legend_strip(
+                slide,
+                x=0.58,
+                y=y0 + card_h - 0.34,
+                w=card_w - 0.32,
+                items=[(s_name, s_colors[idx % len(s_colors)]) for idx, (s_name, _) in enumerate(series)],
+                size_pt=10.0,
+                h=0.26,
+                marker="line",
+            )
+
+        if callout:
+            c_items = _normalize_callout_items(callout)
+            if split_right:
+                cx = 0.421 + card_w + 0.24
+                cw = 12.821 - cx
+                cy, ch = y0, card_h
+            elif callout_position == "bottom":
+                cx, cy, cw, ch = 0.421, y0 + card_h + 0.14, 12.400, bot_callout_h
+            else:
+                cx, cy, cw, ch = 0.421 + card_w * 0.32, ch_top + ch_h * 0.44, min(4.35, card_w * 0.38), min(1.38, ch_h * 0.34)
+            cbox = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx), Inches(cy), Inches(cw), Inches(ch))
+            _set_round_adj(cbox, 6503)
+            _set_shape_fill(cbox, AMBER_CALLOUT)
+            _set_shape_border(cbox, None)
+            ctf = cbox.text_frame
+            ctf.word_wrap = True
+            ctf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            ctf.margin_left = ctf.margin_right = Inches(0.14)
+            _write_rich_paragraphs(ctf, c_items, size_pt=10.5, color_hex=CHARCOAL, bullet=len(c_items) > 1, space_after_pt=4.0)
+        return slide
+
+    def add_bar_chart_slide(
+        self,
+        *,
+        eyebrow: str | None,
+        takeaway: str,
+        kind: str = "column_stacked",
+        categories: Sequence[str] = (),
+        series: Sequence[tuple[str, Sequence[float]]] = (),
+        waterfall_steps: Sequence[dict[str, Any]] | None = None,
+        chart_title: str | None = None,
+        colors: Sequence[str] | None = None,
+        point_colors: Sequence[str] | None = None,
+        totals: Sequence[Any] | None = None,
+        totals_fmt: str | None = None,
+        cagr_pill: str | None = None,
+        cagr_column: dict[str, Any] | None = None,
+        data_label_fmt: str | None = None,
+        table_spec: dict[str, Any] | None = None,
+        callout: Any = None,
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
+        subhead: str | None = None,
+        footer: str | None = None,
+    ) -> Any:
+        """Build IQVIA Column, Bar, 100%-Stacked, or Waterfall Bridge Chart slide.
+
+        Supports trend CAGR arrow pills (`cagr_pill`), right-side CAGR metric rails (`cagr_column`),
+        optional companion table (`table_spec`), and `#FCF0D3` amber callout.
+        """
+        slide, y0 = self._new_content_slide(
+            eyebrow,
+            takeaway,
+            subhead=subhead,
+            footer=footer,
+            corner_tag=corner_tag,
+            breadcrumb_tabs=breadcrumb_tabs,
+        )
+        has_right = bool(table_spec or callout)
+        card_w = 6.25 if has_right else 12.400
+        card_h = 6.86 - y0
+        cagr_col_w = 1.35 if cagr_column else 0.0
+
+        card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(card_w), Inches(card_h))
+        _set_shape_fill(card, LIGHT_GRAY)
+        _set_shape_border(card, None)
+
+        ch_top = y0 + 0.12
+        if chart_title:
+            ttb = slide.shapes.add_textbox(Inches(0.56), Inches(ch_top), Inches(card_w - 0.28), Inches(0.30))
+            tr = ttb.text_frame.paragraphs[0].add_run()
+            tr.text = chart_title
+            _set_run_font(tr, name="Noto Sans", size_pt=12.0, bold=True, color_hex=CHARCOAL)
+            ch_top += 0.34
+
+        if kind == "waterfall" and waterfall_steps:
+            cats, s_list, s_colors = _build_waterfall_series(waterfall_steps)
+            show_leg = False
+        else:
+            cats = list(categories)
+            s_list = _normalize_chart_series(series, kind, data_label_fmt)
+            s_colors = list(colors or _default_series_colors(len(s_list)))
+            show_leg = len(s_list) > 1
+
+        if show_leg:
+            self.add_legend_strip(
+                slide,
+                x=0.56,
+                y=ch_top,
+                w=card_w - 0.28 - cagr_col_w,
+                items=[(s_name, s_colors[idx % len(s_colors)]) for idx, (s_name, _) in enumerate(s_list)],
+                size_pt=9.0,
+                h=0.26,
+            )
+            ch_top += 0.30
+
+        cagr_h = 0.42 if cagr_pill else 0.0
+        tot_h = 0.24 if totals else 0.0
+        plot_top = ch_top + cagr_h + tot_h
+        plot_w = card_w - 0.28 - cagr_col_w
+        ch_h = (y0 + card_h - 0.12) - plot_top
+
+        chart_data = CategoryChartData()
+        chart_data.categories = cats
+        for s_name, s_vals in s_list:
+            chart_data.add_series(s_name, s_vals)
+
+        graphic = slide.shapes.add_chart(
+            _XL_CHART_MAP[kind], Inches(0.54), Inches(plot_top), Inches(plot_w), Inches(ch_h), chart_data
+        )
+        chart = graphic.chart
+        chart.has_legend = False
+        chart.has_title = False
+        default_fmt = _smart_num_fmt(s_list, kind)
+        _style_iqvia_chart(
+            chart,
+            kind,
+            s_colors,
+            data_label_fmt or default_fmt,
+            reverse_categories=kind.startswith("bar_"),
+            point_colors=point_colors,
+        )
+
+        if cagr_pill:
+            _draw_cagr_trend_pill(slide, 0.72, ch_top + 0.34, 0.54 + plot_w - 0.22, ch_top + 0.06, cagr_pill)
+
+        if totals and len(cats) > 0:
+            slot_w = (plot_w - 0.22) / len(cats)
+            for t_idx, t_val in enumerate(totals):
+                tx = 0.65 + t_idx * slot_w
+                ttb = slide.shapes.add_textbox(Inches(tx), Inches(ch_top + cagr_h), Inches(slot_w), Inches(0.24))
+                ttf = ttb.text_frame
+                ttf.margin_left = ttf.margin_right = ttf.margin_top = ttf.margin_bottom = 0
+                tp = ttf.paragraphs[0]
+                tp.alignment = PP_ALIGN.CENTER
+                tr = tp.add_run()
+                tr.text = totals_fmt.format(t_val) if (totals_fmt and isinstance(t_val, (int, float))) else str(t_val)
+                _set_run_font(tr, name="Noto Sans", size_pt=9.5, bold=True, color_hex=CHARCOAL)
+
+        if cagr_column:
+            rx_c = 0.421 + card_w - cagr_col_w - 0.08
+            htb = slide.shapes.add_textbox(Inches(rx_c), Inches(ch_top), Inches(cagr_col_w), Inches(0.46))
+            htf = htb.text_frame
+            htf.word_wrap = True
+            hp = htf.paragraphs[0]
+            hp.alignment = PP_ALIGN.CENTER
+            hr = hp.add_run()
+            hr.text = cagr_column.get("header", "CAGR (%)")
+            _set_run_font(hr, name="Noto Sans", size_pt=9.5, bold=True, italic=True, color_hex=CHARCOAL)
+            c_items = cagr_column.get("items", [])
+            item_h = ch_h / max(1, len(c_items))
+            for ci_idx, cit in enumerate(c_items):
+                c_txt, c_col = (cit[0], cit[1]) if isinstance(cit, (list, tuple)) else (str(cit), DEEP_NAVY)
+                itb = slide.shapes.add_textbox(Inches(rx_c), Inches(plot_top + ci_idx * item_h), Inches(cagr_col_w), Inches(item_h))
+                itf = itb.text_frame
+                itf.vertical_anchor = MSO_ANCHOR.MIDDLE
+                ip = itf.paragraphs[0]
+                ip.alignment = PP_ALIGN.CENTER
+                ir = ip.add_run()
+                ir.text = str(c_txt)
+                _set_run_font(ir, name="Noto Sans", size_pt=10.5, bold=True, color_hex=c_col)
+
+        if has_right:
+            rx = 0.421 + card_w + 0.26
+            rw = 12.821 - rx
+            c_items = _normalize_callout_items(callout) if callout else []
+            ch_box = min(1.85, max(1.15, 0.42 + 0.34 * len(c_items))) if callout else 0.0
+            tbl_h = card_h - (ch_box + 0.18 if callout else 0.0)
+            if table_spec:
+                self._add_iqvia_table(
+                    slide,
+                    x=rx,
+                    y=y0,
+                    w=rw,
+                    h=tbl_h,
+                    headers=table_spec["headers"],
+                    rows=table_spec["rows"],
+                    col_widths=table_spec.get("col_widths"),
+                    col_aligns=table_spec.get("col_aligns"),
+                    rag_cells=table_spec.get("rag_cells"),
+                    merge_spans=table_spec.get("merge_spans"),
+                    header_color=table_spec.get("header_color", DEEP_NAVY),
+                    total_row=table_spec.get("total_row", False),
+                )
+            if callout:
+                cy = (y0 + tbl_h + 0.18) if table_spec else y0
+                cbox = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(rx), Inches(cy), Inches(rw), Inches(ch_box if table_spec else card_h))
+                _set_round_adj(cbox, 6503)
+                _set_shape_fill(cbox, AMBER_CALLOUT)
+                _set_shape_border(cbox, None)
+                ctf = cbox.text_frame
+                ctf.word_wrap = True
+                ctf.vertical_anchor = MSO_ANCHOR.MIDDLE
+                ctf.margin_left = ctf.margin_right = Inches(0.14)
+                _write_rich_paragraphs(ctf, c_items, size_pt=10.5, color_hex=CHARCOAL, bullet=len(c_items) > 1, space_after_pt=4.0)
+        return slide
+
     def add_small_multiples_slide(
         self,
         *,
         eyebrow: str | None,
         takeaway: str,
         charts: Sequence[dict[str, Any]],
+        cols: int | None = None,
         top_banner: str | None = None,
         shared_legend: Sequence[tuple[str, str]] | None = None,
         legend_position: str = "top",
+        sidebar: Any = None,
         bottom_table: dict[str, Any] | None = None,
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
         subhead: str | None = None,
         footer: str | None = None,
     ) -> Any:
-        """Build IQVIA 2 to 6 panel Small-Multiples Chart Grid with optional banner, shared legend & table."""
-        slide, y0 = self._new_content_slide(eyebrow, takeaway, subhead=subhead, footer=footer)
+        """Build IQVIA 2 to 8 panel Small-Multiples Chart Grid (1-row or 2-row) with optional sidebar & table."""
+        slide, y0 = self._new_content_slide(
+            eyebrow,
+            takeaway,
+            subhead=subhead,
+            footer=footer,
+            corner_tag=corner_tag,
+            breadcrumb_tabs=breadcrumb_tabs,
+        )
         if top_banner:
             ban = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(12.400), Inches(0.42))
             _set_shape_fill(ban, DEEP_NAVY)
@@ -1913,8 +2310,11 @@ class IQVIADeckBuilder:
             _set_run_font(br, name="Noto Sans", size_pt=13.5, bold=True, color_hex=WHITE)
             y0 += 0.48
 
+        sidebar_w = 3.25 if sidebar else 0.0
+        grid_total_w = 12.400 - (sidebar_w + 0.24 if sidebar else 0.0)
+
         if shared_legend and legend_position == "top":
-            self.add_legend_strip(slide, x=0.421, y=y0, w=12.400, items=shared_legend, size_pt=9.5, h=0.26)
+            self.add_legend_strip(slide, x=0.421, y=y0, w=grid_total_w, items=shared_legend, size_pt=9.5, h=0.26)
             y0 += 0.30
 
         leg_bot_h = 0.30 if (shared_legend and legend_position == "bottom") else 0.0
@@ -1924,23 +2324,31 @@ class IQVIADeckBuilder:
             tbl_h = min(2.45, max(1.60, 0.40 * n_trows))
 
         panels_bottom = 6.86 - leg_bot_h - (tbl_h + 0.14 if bottom_table else 0.0)
-        panels_h = panels_bottom - y0
+        grid_h = panels_bottom - y0
 
         n = len(charts)
-        gutter = {2: 0.28, 3: 0.22, 4: 0.18, 5: 0.14, 6: 0.12}.get(n, 0.16)
-        pw = (12.400 - gutter * (n - 1)) / max(1, n)
+        n_cols = cols if cols else n
+        n_rows = max(1, math.ceil(n / max(1, n_cols)))
+        hg = {2: 0.28, 3: 0.20, 4: 0.16, 5: 0.14, 6: 0.12}.get(n_cols, 0.16)
+        vg = 0.16 if n_rows > 1 else 0.0
+        pw = (grid_total_w - hg * (n_cols - 1)) / max(1, n_cols)
+        ph = (grid_h - vg * (n_rows - 1)) / n_rows
 
         for i, ch_spec in enumerate(charts):
-            px = 0.421 + i * (pw + gutter)
+            ci = i % n_cols
+            ri = i // n_cols
+            px = 0.421 + ci * (pw + hg)
+            py = y0 + ri * (ph + vg)
             hdr_color = ch_spec.get("header_color", COLUMN_HEADER_CYCLE[i % len(COLUMN_HEADER_CYCLE)])
+            use_hdr_bar = (n_rows == 1 and n >= 3) and bool(ch_spec.get("title"))
 
-            card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(y0), Inches(pw), Inches(panels_h))
+            card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(ph))
             _set_shape_fill(card, LIGHT_GRAY)
             _set_shape_border(card, GRID_GRAY if n >= 3 else None, 0.75)
 
-            inner_top = y0 + 0.06
-            if n >= 3 and ch_spec.get("title"):
-                hbar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(y0), Inches(pw), Inches(0.38))
+            inner_top = py + 0.05
+            if use_hdr_bar:
+                hbar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(0.36))
                 _set_shape_fill(hbar, hdr_color)
                 _set_shape_border(hbar, None)
                 htf = hbar.text_frame
@@ -1949,19 +2357,24 @@ class IQVIADeckBuilder:
                 hp.alignment = PP_ALIGN.CENTER
                 hr = hp.add_run()
                 hr.text = ch_spec["title"]
-                _set_run_font(hr, name="Noto Sans", size_pt=10.5 if n >= 5 else 11.5, bold=True, color_hex=WHITE)
-                inner_top = y0 + 0.42
+                _set_run_font(hr, name="Noto Sans", size_pt=10.5 if n_cols >= 5 else 11.5, bold=True, color_hex=WHITE)
+                inner_top = py + 0.40
             elif ch_spec.get("title"):
-                ttb = slide.shapes.add_textbox(Inches(px + 0.14), Inches(y0 + 0.08), Inches(pw - 1.55 if ch_spec.get("badge") else pw - 0.28), Inches(0.32))
-                tr = ttb.text_frame.paragraphs[0].add_run()
+                badge_w = 0.96 if n_rows > 1 else 1.25
+                ttb = slide.shapes.add_textbox(
+                    Inches(px + 0.10), Inches(py + 0.05), Inches(pw - (badge_w + 0.24) if ch_spec.get("badge") else pw - 0.20), Inches(0.28)
+                )
+                tp = ttb.text_frame.paragraphs[0]
+                tp.alignment = PP_ALIGN.CENTER if (n_rows > 1 and not ch_spec.get("badge")) else PP_ALIGN.LEFT
+                tr = tp.add_run()
                 tr.text = ch_spec["title"]
-                _set_run_font(tr, name="Noto Sans", size_pt=12.0, bold=True, color_hex=DEEP_NAVY)
-                inner_top = y0 + 0.40
+                _set_run_font(tr, name="Noto Sans", size_pt=10.5 if n_rows > 1 else 12.0, bold=True, color_hex=DEEP_NAVY)
+                inner_top = py + 0.34
 
             if ch_spec.get("badge"):
-                bw = 1.25
-                bx = px + pw - bw - 0.12
-                pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(bx), Inches(y0 + 0.08), Inches(bw), Inches(0.28))
+                bw = 0.96 if n_rows > 1 else 1.25
+                bx = px + pw - bw - 0.08
+                pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(bx), Inches(py + 0.05), Inches(bw), Inches(0.25))
                 _set_round_adj(pill, 50000)
                 _set_shape_fill(pill, WHITE)
                 _set_shape_border(pill, DEEP_NAVY, 1.0)
@@ -1972,47 +2385,58 @@ class IQVIADeckBuilder:
                 pp.alignment = PP_ALIGN.CENTER
                 pr = pp.add_run()
                 pr.text = ch_spec["badge"]
-                _set_run_font(pr, name="Noto Sans", size_pt=9.0, bold=True, color_hex=DEEP_NAVY)
+                _set_run_font(pr, name="Noto Sans", size_pt=8.0 if n_rows > 1 else 9.0, bold=True, color_hex=DEEP_NAVY)
 
             if ch_spec.get("subtitle"):
-                stb = slide.shapes.add_textbox(Inches(px + 0.08), Inches(inner_top), Inches(pw - 0.16), Inches(0.24))
+                stb = slide.shapes.add_textbox(Inches(px + 0.06), Inches(inner_top), Inches(pw - 0.12), Inches(0.22))
                 stp = stb.text_frame.paragraphs[0]
-                stp.alignment = PP_ALIGN.CENTER
+                stp.alignment = PP_ALIGN.CENTER if not ch_spec.get("badge") else PP_ALIGN.RIGHT
                 strun = stp.add_run()
                 strun.text = ch_spec["subtitle"]
-                _set_run_font(strun, name="Noto Sans", size_pt=9.0, italic=True, color_hex=CHARCOAL)
-                inner_top += 0.24
-
-            totals = ch_spec.get("totals")
-            tot_h = 0.24 if totals else 0.0
+                _set_run_font(strun, name="Noto Sans", size_pt=8.5, italic=True, color_hex=CHARCOAL)
+                inner_top += 0.22
 
             kind = ch_spec.get("kind", "column_stacked")
-            s_list = _normalize_chart_series(ch_spec["series"], kind)
-            colors = ch_spec.get("colors") or _default_series_colors(len(s_list))
+            if kind == "waterfall" and ch_spec.get("waterfall_steps"):
+                cats, s_list, colors = _build_waterfall_series(ch_spec["waterfall_steps"])
+            else:
+                cats = ch_spec["categories"]
+                raw_fmt = ch_spec.get("data_label_fmt")
+                s_list = _normalize_chart_series(ch_spec["series"], kind, raw_fmt)
+                colors = ch_spec.get("colors") or _default_series_colors(len(s_list))
+
+            if ch_spec.get("legend"):
+                leg_items = (
+                    [(str(c), colors[idx % len(colors)]) for idx, c in enumerate(cats)]
+                    if kind == "doughnut"
+                    else [(s_name, colors[idx % len(colors)]) for idx, (s_name, _) in enumerate(s_list)]
+                )
+                self.add_legend_strip(
+                    slide, x=px + 0.10, y=inner_top, w=pw - 0.20, items=leg_items, size_pt=8.5, h=0.24
+                )
+                inner_top += 0.26
+
+            p_callout = ch_spec.get("callout")
+            p_callout_h = 0.85 if p_callout else 0.0
+
+            totals = ch_spec.get("totals")
+            tot_h = 0.22 if totals else 0.0
+            cagr_h = 0.34 if ch_spec.get("cagr_pill") else 0.0
+
             chart_data = CategoryChartData()
-            cats = ch_spec["categories"]
             chart_data.categories = cats
             for s_name, s_vals in s_list:
                 chart_data.add_series(s_name, s_vals)
-            xl_type = {
-                "column_stacked": XL_CHART_TYPE.COLUMN_STACKED,
-                "column_stacked_100": XL_CHART_TYPE.COLUMN_STACKED_100,
-                "bar_stacked": XL_CHART_TYPE.BAR_STACKED,
-                "bar_stacked_100": XL_CHART_TYPE.BAR_STACKED_100,
-                "bar_clustered": XL_CHART_TYPE.BAR_CLUSTERED,
-                "line": XL_CHART_TYPE.LINE,
-                "doughnut": XL_CHART_TYPE.DOUGHNUT,
-            }[kind]
 
-            ch_top = inner_top + tot_h
-            ch_h = (y0 + panels_h - 0.08) - ch_top
+            ch_top = inner_top + cagr_h + tot_h
+            ch_h = (py + ph - 0.06 - p_callout_h) - ch_top
             graphic = slide.shapes.add_chart(
-                xl_type, Inches(px + 0.08), Inches(ch_top), Inches(pw - 0.16), Inches(ch_h), chart_data
+                _XL_CHART_MAP[kind], Inches(px + 0.06), Inches(ch_top), Inches(pw - 0.12), Inches(max(0.8, ch_h)), chart_data
             )
             chart = graphic.chart
             chart.has_legend = False
             chart.has_title = False
-            default_fmt = '[>=0.05]0%;""' if kind.endswith("_100") else "#,##0.##"
+            default_fmt = _smart_num_fmt(s_list, kind)
             _style_iqvia_chart(
                 chart,
                 kind,
@@ -2020,26 +2444,75 @@ class IQVIADeckBuilder:
                 ch_spec.get("data_label_fmt", default_fmt),
                 reverse_categories=ch_spec.get("reverse_categories", kind.startswith("bar_")),
                 point_colors=ch_spec.get("point_colors"),
-                label_pt=8.0 if n >= 5 else (8.5 if n >= 4 else 9.0),
+                label_pt=8.0 if (n_cols >= 4 or n_rows > 1) else 9.0,
+                show_markers=bool(ch_spec.get("show_markers", False)),
+                hide_val_axis=bool(ch_spec.get("hide_val_axis", True)),
             )
+
+            if ch_spec.get("center_kpi") and kind == "doughnut":
+                ktb = slide.shapes.add_textbox(
+                    Inches(px + pw * 0.25), Inches(ch_top + ch_h * 0.34), Inches(pw * 0.50), Inches(ch_h * 0.32)
+                )
+                ktf = ktb.text_frame
+                ktf.vertical_anchor = MSO_ANCHOR.MIDDLE
+                kp = ktf.paragraphs[0]
+                kp.alignment = PP_ALIGN.CENTER
+                kr = kp.add_run()
+                kr.text = str(ch_spec["center_kpi"])
+                _set_run_font(kr, name="Noto Sans", size_pt=14.0 if n_cols >= 3 else 18.0, bold=True, color_hex=DEEP_NAVY)
+
+            if ch_spec.get("cagr_pill"):
+                _draw_cagr_trend_pill(slide, px + 0.22, inner_top + 0.26, px + pw - 0.22, inner_top + 0.04, ch_spec["cagr_pill"])
 
             if totals and len(cats) > 0:
                 t_fmt = ch_spec.get("totals_fmt")
-                slot_w = (pw - 0.36) / len(cats)
+                slot_w = (pw - 0.32) / len(cats)
                 for t_idx, t_val in enumerate(totals):
-                    tx = px + 0.18 + t_idx * slot_w
-                    ttb = slide.shapes.add_textbox(Inches(tx), Inches(inner_top), Inches(slot_w), Inches(0.24))
+                    tx = px + 0.16 + t_idx * slot_w
+                    ttb = slide.shapes.add_textbox(Inches(tx), Inches(inner_top + cagr_h), Inches(slot_w), Inches(0.22))
                     ttf = ttb.text_frame
                     ttf.margin_left = ttf.margin_right = ttf.margin_top = ttf.margin_bottom = 0
                     tp = ttf.paragraphs[0]
                     tp.alignment = PP_ALIGN.CENTER
                     tr = tp.add_run()
                     tr.text = t_fmt.format(t_val) if (t_fmt and isinstance(t_val, (int, float))) else str(t_val)
-                    _set_run_font(tr, name="Noto Sans", size_pt=9.0, bold=True, color_hex=CHARCOAL)
+                    _set_run_font(tr, name="Noto Sans", size_pt=8.5 if n_rows > 1 else 9.0, bold=True, color_hex=CHARCOAL)
+
+            if p_callout:
+                c_items = _normalize_callout_items(p_callout)
+                cbox = slide.shapes.add_shape(
+                    MSO_SHAPE.ROUNDED_RECTANGLE, Inches(px + 0.14), Inches(py + ph - p_callout_h - 0.04), Inches(pw - 0.28), Inches(p_callout_h - 0.04)
+                )
+                _set_round_adj(cbox, 6503)
+                _set_shape_fill(cbox, AMBER_CALLOUT)
+                _set_shape_border(cbox, None)
+                ctf = cbox.text_frame
+                ctf.word_wrap = True
+                ctf.vertical_anchor = MSO_ANCHOR.MIDDLE
+                ctf.margin_left = ctf.margin_right = Inches(0.10)
+                _write_rich_paragraphs(ctf, c_items, size_pt=9.5, color_hex=CHARCOAL, bullet=len(c_items) > 1, space_after_pt=2.5)
+
+        if sidebar:
+            sx = 0.421 + grid_total_w + 0.24
+            s_items = _normalize_callout_items(sidebar.get("bullets", []) if isinstance(sidebar, dict) else sidebar)
+            s_hdr = sidebar.get("headline") if isinstance(sidebar, dict) else None
+            scard = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(sx), Inches(y0), Inches(sidebar_w), Inches(grid_h))
+            _set_round_adj(scard, 6503)
+            _set_shape_fill(scard, sidebar.get("fill", AMBER_CALLOUT) if isinstance(sidebar, dict) else AMBER_CALLOUT)
+            _set_shape_border(scard, None)
+            stf = scard.text_frame
+            stf.word_wrap = True
+            stf.vertical_anchor = MSO_ANCHOR.MIDDLE
+            stf.margin_left = stf.margin_right = Inches(0.16)
+            rich_side: list[Any] = []
+            if s_hdr:
+                rich_side.append({"text": s_hdr, "bold": True, "color": DEEP_NAVY, "size_pt": 12.0, "bullet": False})
+            rich_side.extend(s_items)
+            _write_rich_paragraphs(stf, rich_side, size_pt=10.5, color_hex=CHARCOAL, bullet=True, space_after_pt=7.0)
 
         if shared_legend and legend_position == "bottom":
             self.add_legend_strip(
-                slide, x=0.421, y=panels_bottom + 0.04, w=12.400, items=shared_legend, size_pt=9.5, h=0.26
+                slide, x=0.421, y=panels_bottom + 0.04, w=grid_total_w, items=shared_legend, size_pt=9.5, h=0.26
             )
 
         if bottom_table:
@@ -2073,11 +2546,15 @@ class IQVIADeckBuilder:
         milestones: Sequence[dict[str, Any]] | None = None,
         phase_gates: Sequence[int] | None = None,
         governance_note: str | None = None,
+        corner_tag: tuple[str, str] | None = None,
+        breadcrumb_tabs: tuple[Sequence[str], int] | None = None,
         subhead: str | None = None,
         footer: str | None = None,
     ) -> Any:
         """Build IQVIA 10-12 Week Phase-Gate Gantt Slide matching empirical V4.0.0 structure."""
-        slide, y0 = self._new_content_slide(eyebrow, takeaway, subhead=subhead, footer=footer)
+        slide, y0 = self._new_content_slide(
+            eyebrow, takeaway, subhead=subhead, footer=footer, corner_tag=corner_tag, breadcrumb_tabs=breadcrumb_tabs
+        )
         label_w = 5.40
         grid_x = 0.421 + label_w
         grid_w = 12.400 - label_w
@@ -2528,12 +3005,115 @@ def _write_rich_paragraphs_append(
         _set_run_font(r, name=font_name, size_pt=size_pt, bold=False, color_hex=color_hex)
 
 
+def _normalize_callout_items(callout: Any) -> list[Any]:
+    """Convert string, `(bold, body)`, dict, or list of items into `_write_rich_paragraphs` items."""
+    if isinstance(callout, str):
+        return [callout]
+    if isinstance(callout, dict):
+        if "bullets" in callout:
+            out: list[Any] = []
+            if callout.get("title"):
+                out.append({"text": callout["title"], "bold": True, "color": DEEP_NAVY, "bullet": False})
+            out.extend(callout["bullets"])
+            return out
+        return [callout]
+    if isinstance(callout, (tuple, list)):
+        if len(callout) == 2 and all(isinstance(x, str) for x in callout):
+            return [(callout[0].rstrip() + " ", callout[1])]
+        return list(callout)
+    return [str(callout)]
+
+
+def _build_waterfall_series(
+    steps: Sequence[dict[str, Any]],
+) -> tuple[list[str], list[tuple[str, list[float]]], list[str]]:
+    """Convert sequential waterfall steps into stacked-column bridge series (`_Base`, `Total`, `Increase`, `Decrease`)."""
+    cats: list[str] = []
+    base_vals: list[float] = []
+    tot_vals: list[float] = []
+    pos_vals: list[float] = []
+    neg_vals: list[float] = []
+    running = 0.0
+    for st in steps:
+        cats.append(str(st["label"]))
+        val = float(st["value"])
+        skind = st.get("kind", "delta")
+        if skind == "total":
+            running = val
+            base_vals.append(0.0)
+            tot_vals.append(val)
+            pos_vals.append(0.0)
+            neg_vals.append(0.0)
+        elif val >= 0:
+            base_vals.append(max(0.0, running))
+            tot_vals.append(0.0)
+            pos_vals.append(val)
+            neg_vals.append(0.0)
+            running += val
+        else:
+            nxt = running + val
+            base_vals.append(max(0.0, nxt))
+            tot_vals.append(0.0)
+            pos_vals.append(0.0)
+            neg_vals.append(abs(val))
+            running = nxt
+    series = [
+        ("_Base", base_vals),
+        ("Total", tot_vals),
+        ("Increase", pos_vals),
+        ("Decrease", neg_vals),
+    ]
+    colors = [WHITE, DEEP_NAVY, GREEN, "#DA291C"]
+    return cats, series, colors
+
+
+def _draw_cagr_trend_pill(
+    slide: Any, x1: float, y1: float, x2: float, y2: float, text: str
+) -> None:
+    """Draw a dark `#2B3A42` trend arrow between `(x1, y1)` and `(x2, y2)` with centered CAGR pill."""
+    conn = slide.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+    conn.line.color.rgb = rgb(CHARCOAL)
+    conn.line.width = Pt(1.75)
+    ln = conn.line._get_or_add_ln()
+    tail = etree.SubElement(ln, qn("a:tailEnd"))
+    tail.set("type", "triangle")
+    tail.set("w", "med")
+    tail.set("len", "med")
+
+    mx, my = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+    pw, ph = 1.05, 0.25
+    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(mx - pw / 2), Inches(my - ph / 2), Inches(pw), Inches(ph))
+    _set_round_adj(pill, 50000)
+    _set_shape_fill(pill, WHITE)
+    _set_shape_border(pill, CHARCOAL, 0.75)
+    tf = pill.text_frame
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    tf.margin_left = tf.margin_right = 0
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = text
+    _set_run_font(r, name="Noto Sans", size_pt=9.0, bold=True, color_hex=CHARCOAL)
+
+
+def _smart_num_fmt(series_list: Sequence[tuple[str, Sequence[float]]], kind: str) -> str:
+    """Return crisp integer/float/percentage Excel format without ugly trailing dots on integers."""
+    if kind.endswith("_100"):
+        return '[>=0.05]0%;""'
+    if kind == "doughnut":
+        return "0%"
+    has_frac = any(abs(float(v) - round(float(v))) > 1e-4 for _, vals in series_list for v in vals)
+    base = "#,##0.0" if has_frac else "#,##0"
+    return f'{base};;""' if kind == "waterfall" else base
+
+
 def _normalize_chart_series(
-    series_list: Sequence[tuple[str, Sequence[float]]], kind: str
+    series_list: Sequence[tuple[str, Sequence[float]]], kind: str, explicit_fmt: str | None = None
 ) -> list[tuple[str, list[float]]]:
-    """Scale 0..100 integer percentages to 0.0..1.0 fractions automatically on `*_100` charts."""
+    """Scale 0..100 integer percentages to 0.0..1.0 fractions unless caller passed literal `'0\"%\"'`."""
     out: list[tuple[str, list[float]]] = [(name, [float(v) for v in vals]) for name, vals in series_list]
-    if kind.endswith("_100") and out:
+    uses_literal_pct = bool(explicit_fmt and '"%"' in explicit_fmt)
+    if out and not uses_literal_pct and (kind.endswith("_100") or kind == "doughnut"):
         max_v = max((v for _, vals in out for v in vals), default=0.0)
         if max_v > 1.5:
             out = [(name, [v / 100.0 for v in vals]) for name, vals in out]
@@ -2564,11 +3144,21 @@ def _style_iqvia_chart(
     reverse_categories: bool = False,
     point_colors: Sequence[str] | None = None,
     label_pt: float = 9.5,
+    show_markers: bool = False,
+    hide_val_axis: bool = True,
 ) -> None:
     plot = chart.plots[0]
-    if kind in ("column_stacked", "column_stacked_100", "bar_stacked", "bar_stacked_100", "bar_clustered"):
+    if kind in (
+        "column_clustered",
+        "column_stacked",
+        "column_stacked_100",
+        "bar_stacked",
+        "bar_stacked_100",
+        "bar_clustered",
+        "waterfall",
+    ):
         plot.gap_width = 75 if "bar_" in kind else 80
-        plot.overlap = 0 if kind == "bar_clustered" else 100
+        plot.overlap = 0 if kind.endswith("_clustered") else 100
         # Configure axes per Phase 1 OOXML rules: 0.75 pt #2B3A42 catAx, hidden valAx, no gridlines
         cat_ax = chart.category_axis
         cat_ax.has_major_gridlines = False
@@ -2590,16 +3180,28 @@ def _style_iqvia_chart(
         val_ax.format.line.fill.background()
 
     elif kind == "line":
-        chart.category_axis.has_major_gridlines = False
-        chart.category_axis.format.line.color.rgb = rgb(CHARCOAL)
-        chart.category_axis.format.line.width = Pt(0.75)
-        chart.category_axis.tick_labels.font.name = "Noto Sans"
-        chart.category_axis.tick_labels.font.size = Pt(10)
-        chart.value_axis.has_major_gridlines = False
-        chart.value_axis.format.line.color.rgb = rgb(CHARCOAL)
-        chart.value_axis.format.line.width = Pt(0.75)
-        chart.value_axis.tick_labels.font.name = "Noto Sans"
-        chart.value_axis.tick_labels.font.size = Pt(9.5)
+        cat_ax = chart.category_axis
+        cat_ax.has_major_gridlines = False
+        cat_ax.has_minor_gridlines = False
+        cat_ax.format.line.color.rgb = rgb(CHARCOAL)
+        cat_ax.format.line.width = Pt(0.75)
+        cat_ax.tick_labels.font.name = "Noto Sans"
+        cat_ax.tick_labels.font.size = Pt(10)
+        cat_ax.tick_labels.font.bold = True
+        cat_ax.tick_labels.font.color.rgb = rgb(CHARCOAL)
+
+        val_ax = chart.value_axis
+        val_ax.has_major_gridlines = False
+        val_ax.has_minor_gridlines = False
+        val_ax.format.line.color.rgb = rgb(CHARCOAL)
+        val_ax.format.line.width = Pt(0.75)
+        if hide_val_axis:
+            val_ax.visible = False
+            val_ax.tick_label_position = XL_TICK_LABEL_POSITION.NONE
+        else:
+            val_ax.tick_labels.font.name = "Noto Sans"
+            val_ax.tick_labels.font.size = Pt(9.5)
+            val_ax.tick_labels.font.color.rgb = rgb(CHARCOAL)
 
     elif kind == "doughnut":
         d_el = plot._element
@@ -2612,19 +3214,63 @@ def _style_iqvia_chart(
     dlbls = plot.data_labels
     dlbls.show_value = True
     dlbls.show_category_name = kind == "doughnut"
-    dlbls.position = XL_LABEL_POSITION.CENTER if kind != "line" else XL_LABEL_POSITION.ABOVE
+    if kind.endswith("_clustered"):
+        dlbls.position = XL_LABEL_POSITION.OUTSIDE_END
+    elif kind == "line":
+        dlbls.position = XL_LABEL_POSITION.ABOVE
+    else:
+        dlbls.position = XL_LABEL_POSITION.CENTER
     dlbls.number_format = num_fmt
     dlbls.font.name = "Noto Sans"
     dlbls.font.size = Pt(label_pt)
     dlbls.font.bold = True
 
+    dark_set = {DEEP_NAVY, CYAN, DEEP_TEAL, DARK_GREEN, GREEN, INDIGO, "#DA291C", ALERT_RED}
     for idx, ser in enumerate(plot.series):
         c_hex = colors[idx % len(colors)]
         if kind == "line":
             ser.format.line.color.rgb = rgb(c_hex)
-            ser.format.line.width = Pt(1.5)
-            ser.marker.style = 0  # NONE
-        elif kind != "doughnut":
+            ser.format.line.width = Pt(1.75)
+            ser.marker.style = XL_MARKER_STYLE.CIRCLE if show_markers else XL_MARKER_STYLE.NONE
+            if show_markers:
+                ser.marker.size = 6
+            ser.has_data_labels = True
+            sdl = ser.data_labels
+            sdl.show_value = True
+            sdl.position = XL_LABEL_POSITION.ABOVE
+            sdl.number_format = num_fmt
+            sdl.font.name = "Noto Sans"
+            sdl.font.size = Pt(label_pt)
+            sdl.font.bold = True
+            sdl.font.color.rgb = rgb(CHARCOAL)
+        elif kind == "doughnut":
+            for p_i, pt in enumerate(ser.points):
+                pc = colors[p_i % len(colors)]
+                pt.format.fill.solid()
+                pt.format.fill.fore_color.rgb = rgb(pc)
+                pt.format.line.color.rgb = rgb(WHITE)
+                pt.format.line.width = Pt(1.5)
+            ser.has_data_labels = True
+            sdl = ser.data_labels
+            sdl.show_value = True
+            sdl.show_category_name = True
+            sdl.separator = "\n"
+            sdl.number_format = num_fmt
+            sdl.font.name = "Noto Sans"
+            sdl.font.size = Pt(label_pt)
+            sdl.font.bold = True
+            sdl.font.color.rgb = rgb(WHITE)
+        elif kind == "waterfall" and idx == 0:
+            # Hide invisible waterfall spacer series & its data labels completely
+            ser.format.fill.background()
+            ser.format.line.fill.background()
+            ser.has_data_labels = True
+            sdl = ser.data_labels
+            sdl.show_value = False
+            sdl.show_category_name = False
+            sdl.show_series_name = False
+            sdl.number_format = '""'
+        else:
             if point_colors and len(plot.series) == 1:
                 for p_i, pt in enumerate(ser.points):
                     pc = point_colors[p_i % len(point_colors)]
@@ -2635,16 +3281,29 @@ def _style_iqvia_chart(
                 ser.format.fill.solid()
                 ser.format.fill.fore_color.rgb = rgb(c_hex)
                 ser.format.line.fill.background()
-            is_dark_fill = c_hex.upper() in {DEEP_NAVY, CYAN, DEEP_TEAL, DARK_GREEN, GREEN, INDIGO}
+            is_dark_fill = c_hex.upper() in dark_set
+            lbl_pos = XL_LABEL_POSITION.OUTSIDE_END if kind.endswith("_clustered") and not (point_colors and "bar_" in kind) else XL_LABEL_POSITION.CENTER
+            lbl_color = CHARCOAL if lbl_pos == XL_LABEL_POSITION.OUTSIDE_END else (WHITE if (is_dark_fill or point_colors) else CHARCOAL)
+            if kind == "waterfall":
+                is_frac = any(abs(float(v) - round(float(v))) > 1e-4 for v in ser.values)
+                base_n = "#,##0.0" if is_frac else "#,##0"
+                if idx == 3:  # Decrease
+                    eff_fmt = f'-{base_n};;""'
+                elif idx == 2:  # Increase
+                    eff_fmt = f'+{base_n};;""'
+                else:
+                    eff_fmt = f'{base_n};;""'
+            else:
+                eff_fmt = num_fmt
             ser.has_data_labels = True
             sdl = ser.data_labels
             sdl.show_value = True
-            sdl.position = XL_LABEL_POSITION.CENTER
-            sdl.number_format = num_fmt
+            sdl.position = lbl_pos
+            sdl.number_format = eff_fmt
             sdl.font.name = "Noto Sans"
             sdl.font.size = Pt(label_pt)
             sdl.font.bold = True
-            sdl.font.color.rgb = rgb(WHITE if (is_dark_fill or point_colors) else CHARCOAL)
+            sdl.font.color.rgb = rgb(lbl_color)
 
 
 def _draw_harvey_ball(slide: Any, *, cx: float, cy: float, diameter_in: float, pct: int) -> None:

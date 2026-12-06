@@ -54,6 +54,8 @@ Progress: [██████████] 100%
 - [Phase 4 Complete]: Packaged `skills/iqvia-pitch-deck/` + `dist/iqvia-pitch-deck.zip` (2.34 MB), `install.ps1`/`install.sh`, `platforms/chatgpt-custom-gpt.md`, and `README.md` for Antigravity, Claude, and ChatGPT; 13/13 shareable files passed zero-leak & JSON CLI audit.
 - [Phase 5 Iteration 2 Complete]: Expanded blind validation across Consulting Kick-Off (`blind_ko_r2.pptx`, 9/9 native JSON, `96.2/100`) and Brand Diagnosis / IOC Steering (`blind_diag_ioc_r2.pptx`, 11/11 native JSON, `96.2/100`) alongside Iteration 1 (`95.2/100` blind, `96.0/100` net-new). Added generalizable archetypes (`process_steps`, `action_rows`, `bubble_quadrant`, `small_multiples`, `chart_position="right"`, `vert270` vertical rails, smart prose table alignment, `merge_spans`, `harvey` vertical height lock, auto `_100` scaling, and `references/json-schema.md`), rebuilt `dist/iqvia-pitch-deck.zip` (14 shareable files, 0 leaks), and verified 0 linter errors/warnings across all 4 decks.
 
+- [Phase 5 Iteration 3 Complete]: Audited all remaining IQVIA 2026 sample decks (`Anti-allergy market assessment_20072026` + `DRL Competitor Benchmarking`) and equipped the skill with dedicated IQVIA chart tools (`add_line_chart_slide`, `add_bar_chart_slide` incl. native `waterfall`, mixed `doughnut` + `2x3`/`2x4` `small_multiples`, `cagr_pill`, `cagr_column`, `breadcrumb_tabs`, `references/chart-cookbook.md`). Fixed integer trailing dots, waterfall `_Base` label hiding & `-` delta format, doughnut `0"%"` vs auto-scaling, and restored `add_2x2_matrix_slide`. Rebuilt `dist/iqvia-pitch-deck.zip` (`15` shareable files, `0` leaks) and verified blind `blind_charts_r2.pptx` via PowerPoint PNGs (`96.2/100`, `0` errors/warnings).
+
 ### Pending Todos
 
 None yet.
@@ -70,6 +72,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-06 19:50
-Stopped at: All 5 GSD phases complete (incl. Iteration 2 multi-deck generalizability validation); ready for user distribution
+Last session: 2026-12-06 20:05
+Stopped at: All 5 GSD phases complete including Iteration 3 Multi-Chart Toolkit & visual PNG validation; ready for distribution
 Resume file: None
