@@ -10,7 +10,7 @@ This project reverse-engineers authentic IQVIA consulting and pitch decks from t
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Corpus Forensics & Design Extraction** - Parse all 14 `.pptx` files and PDF reference in `Past Projects/` (using `/swarm` parallel workers where helpful) to measure exact slide sizes, theme colors, fonts, font sizes, masters/templates, and recurring consulting elements.
+- [x] **Phase 1: Corpus Forensics & Design Extraction** - Parse all 14 `.pptx` files and PDF reference in `Past Projects/` (using `/swarm` parallel workers where helpful) to measure exact slide sizes, theme colors, fonts, font sizes, masters/templates, and recurring consulting elements. (Completed 2026-12-06)
 - [ ] **Phase 2: Brand Specification & Anti-AI-Slop Ruleset** - Synthesize empirical findings into machine- and human-readable design tokens, pitch narrative anatomy, and explicit bans on generic AI slide patterns.
 - [ ] **Phase 3: Sanitized Master Template & Deck Toolkit** - Construct a clean, client-data-free IQVIA `.pptx` master template, deterministic slide-archetype builders, and an automated style/layout compliance linter.
 - [ ] **Phase 4: Shareable Skill Packaging & Distribution** - Author the portable `SKILL.md` package (`references/`, `assets/`, `scripts/`), scrub all proprietary references, and write employee installation guides for Antigravity, Claude Code, Codex, and compatible agents.
@@ -76,7 +76,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Corpus Forensics & Design Extraction | 0/TBD | In progress | - |
+| 1. Corpus Forensics & Design Extraction | 1/1 | Complete | 2026-12-06 |
 | 2. Brand Specification & Anti-AI-Slop Ruleset | 0/TBD | Not started | - |
 | 3. Sanitized Master Template & Deck Toolkit | 0/TBD | Not started | - |
 | 4. Shareable Skill Packaging & Distribution | 0/TBD | Not started | - |

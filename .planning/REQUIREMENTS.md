@@ -9,11 +9,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Corpus Forensics
 
-- [ ] **FORENSIC-01**: Extract exact slide dimensions (width/height in inches & EMUs), aspect ratio, margins, and grid/safe-zone coordinates across all 14 `.pptx` decks (and PDF reference) in `Past Projects/`
-- [ ] **FORENSIC-02**: Extract exact theme color palettes (theme color slots, primary/secondary/accent hex & RGB values, neutral grays, chart series color sequences, dark vs. light slide variants)
-- [ ] **FORENSIC-03**: Extract exact font families, font weights, and point-size hierarchy across slide roles (cover title/subtitle, section divider, action title, kicker/eyebrow, column/box headers, body bullets, tables, footnotes/sources, slide numbers)
-- [ ] **FORENSIC-04**: Inventory slide masters, slide layouts, cover/divider/closing templates, and recurring slide chrome (IQVIA logo placement, top bars, section trackers, source/copyright footers)
-- [ ] **FORENSIC-05**: Catalog recurring consulting visual elements and layout archetypes (callout boxes, chevron/process flows, Harvey balls, 2x2 and comparison matrices, structured tables, native charts, icon styles, card/border conventions)
+- [x] **FORENSIC-01**: Extract exact slide dimensions (width/height in inches & EMUs), aspect ratio, margins, and grid/safe-zone coordinates across all 14 `.pptx` decks (and PDF reference) in `Past Projects/`
+- [x] **FORENSIC-02**: Extract exact theme color palettes (theme color slots, primary/secondary/accent hex & RGB values, neutral grays, chart series color sequences, dark vs. light slide variants)
+- [x] **FORENSIC-03**: Extract exact font families, font weights, and point-size hierarchy across slide roles (cover title/subtitle, section divider, action title, kicker/eyebrow, column/box headers, body bullets, tables, footnotes/sources, slide numbers)
+- [x] **FORENSIC-04**: Inventory slide masters, slide layouts, cover/divider/closing templates, and recurring slide chrome (IQVIA logo placement, top bars, section trackers, source/copyright footers)
+- [x] **FORENSIC-05**: Catalog recurring consulting visual elements and layout archetypes (callout boxes, chevron/process flows, Harvey balls, 2x2 and comparison matrices, structured tables, native charts, icon styles, card/border conventions)
 
 ### Brand Specification & Anti-AI-Slop Rules
 
@@ -60,11 +60,11 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FORENSIC-01 | Phase 1 | Pending |
-| FORENSIC-02 | Phase 1 | Pending |
-| FORENSIC-03 | Phase 1 | Pending |
-| FORENSIC-04 | Phase 1 | Pending |
-| FORENSIC-05 | Phase 1 | Pending |
+| FORENSIC-01 | Phase 1 | Complete |
+| FORENSIC-02 | Phase 1 | Complete |
+| FORENSIC-03 | Phase 1 | Complete |
+| FORENSIC-04 | Phase 1 | Complete |
+| FORENSIC-05 | Phase 1 | Complete |
 | SPEC-01 | Phase 2 | Pending |
 | SPEC-02 | Phase 2 | Pending |
 | SPEC-03 | Phase 2 | Pending |

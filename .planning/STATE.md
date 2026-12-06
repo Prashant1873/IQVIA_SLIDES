@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: executing
+status: planning
 progress:
   total_phases: 5
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 20
 ---
 
 # Project State
@@ -16,16 +16,16 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-06)
 
 **Core value:** Generated pitch decks look unmistakably like they were crafted by an experienced IQVIA consultant—matching exact theme colors, fonts, font sizes, slide templates, recurring elements, and slide dimensions—with zero generic AI styling artifacts.
-**Current focus:** Phase 1 — Corpus Forensics & Design Extraction
+**Current focus:** Phase 2 — Brand Specification & Anti-AI-Slop Ruleset
 
 ## Current Position
 
-Phase: 1 of 5 (Corpus Forensics & Design Extraction)
+Phase: 2 of 5 (Brand Specification & Anti-AI-Slop Ruleset)
 Plan: 0 of TBD in current phase
-Status: Phase 1 in progress via Swarm
-Last activity: 2026-12-06 — Added Antigravity, Claude, and ChatGPT compatibility requirements and kicked off Phase 1 Swarm
+Status: Ready to discuss/plan Phase 2
+Last activity: 2026-12-06 — Completed and verified Phase 1 (Corpus Forensics & Design Extraction) via Swarm
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
@@ -47,6 +47,8 @@ Progress: [░░░░░░░░░░] 0%
 - [Init]: Added `Past Projects/` to `.gitignore` so ~100MB of proprietary client decks remain local-only for forensic analysis and are never committed or shipped in the shareable skill.
 - [Init]: Structured v1 into 5 sequential phases covering Corpus Forensics, Brand Spec & Anti-AI-Slop Rules, Master Template & Toolkit, Shareable Skill Packaging, and End-to-End Visual QA.
 - [Phase 1 Start]: Scoped cross-platform skill compatibility explicitly to Antigravity, Claude (Claude Code & Claude.ai/Desktop), and ChatGPT (Codex & ChatGPT Skills/Code Interpreter/GPTs), preferring pure-Python `python-pptx` runtime portability.
+- [Phase 1 Verified]: Reconciled two distinct IQVIA template eras across the 15-file corpus on a uniform `13.333 × 7.500 in` (`16:9`) canvas: `IQVIA_2026` (`V4.0.0`, `Noto Sans`, `dk2=#140B42`, teal-first `accent3..6`) as primary default vs. `IQVIA_2024` (`V3.0.0`/`V2.0.1`, `Arial`, `dk2=#606B71`, green-first `accent3..6 + #F0B323`) as legacy option.
+- [Phase 1 Verified]: Confirmed 100% of native charts omit `<c:legend>` (`NO_LEGEND`), using borderless legend tables or direct `8–12 pt` labels; action titles override layout `28 pt` to `24 pt` bold `#2B3A42` with `#00A3E0` `<Eyebrow> | ` prefix.
 
 ### Pending Todos
 
@@ -64,6 +66,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-06 18:06
-Stopped at: Project initialized with Git and GSD 5-phase roadmap; ready to discuss/plan Phase 1 (Corpus Forensics & Design Extraction)
+Last session: 2026-12-06 18:38
+Stopped at: Phase 1 (Corpus Forensics & Design Extraction) completed and verified; ready for Phase 2 (Brand Specification & Anti-AI-Slop Ruleset)
 Resume file: None
