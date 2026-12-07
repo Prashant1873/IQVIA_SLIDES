@@ -8,7 +8,9 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
 
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
@@ -180,6 +182,33 @@ def test_build_full_iqvia_2026_pitch_deck() -> None:
                 {"role": "Analytics Lead", "name_title": "Senior Consultant, Data & Forecasting", "expertise": "Specialist in patient-level longitudinal claims and segment sizing."},
             ],
         )
+        b.add_columns_slide(
+            eyebrow="Workstreams",
+            takeaway="Two parallel workstreams execute field readiness and launch analytics",
+            columns=[
+                {
+                    "header": "Field Readiness",
+                    "bullets": [("Territory Design: ", "Rebalance oncology rep coverage.")],
+                    "bottom_callout": ("Impact:", "15% faster reach to top decile centers."),
+                },
+                {
+                    "header": "Launch Analytics",
+                    "bullets": [("Weekly Alerts: ", "Automate specialty Rx pull-through KPIs.")],
+                    "bottom_callout": ("Impact:", "Real-time visibility on early adoption."),
+                },
+            ],
+        )
+        b.add_action_rows_slide(
+            eyebrow="Deliverables",
+            takeaway="Four core deliverables anchor the engagement across commercial functions",
+            style="tiles",
+            items=[
+                {"headline": "Patient Funnel", "text": "Epidemiology and treatment line sizing."},
+                {"headline": "Payer Dossier", "text": "Value story and contracting roadmap."},
+                {"headline": "GTM Playbook", "text": "Account segmentation and launch sequencing."},
+                {"headline": "KPI Dashboard", "text": "Weekly launch performance tracker."},
+            ],
+        )
         b.add_closing_slide(
             title="Thank you",
             contacts=[
@@ -190,7 +219,7 @@ def test_build_full_iqvia_2026_pitch_deck() -> None:
 
         b.save(out_pptx)
         res = lint_deck(out_pptx)
-        assert res["slides"] == 13, f"Expected 13 slides, got {res['slides']}"
+        assert res["slides"] == 15, f"Expected 15 slides, got {res['slides']}"
         assert res["passed"], f"Linter failed on synthetic IQVIA 2026 deck: {res}"
         assert res["warning_count"] == 0, f"Unexpected warnings: {res['warnings']}"
         print(f"SYNTHETIC DECK LINT PASSED: {res['slides']} slides, 0 errors, 0 warnings")
@@ -214,11 +243,27 @@ def test_linter_catches_ai_slop() -> None:
         ch = slide.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(1), Inches(2), Inches(5), Inches(3), cd).chart
         ch.has_legend = True
 
+        # Violate B-14 (single-side left accent stripe) and B-15 (nested card inside outer card)
+        outer = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(6.5), Inches(2.0), Inches(5.8), Inches(4.2))
+        outer.fill.solid()
+        outer.fill.fore_color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        outer.line.color.rgb = RGBColor(0xCA, 0xCE, 0xD0)
+
+        inner = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(6.8), Inches(2.6), Inches(2.5), Inches(3.2))
+        inner.fill.solid()
+        inner.fill.fore_color.rgb = RGBColor(0xE1, 0xEE, 0xF9)
+        inner.line.fill.background()
+
+        stripe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(6.8), Inches(2.6), Inches(0.06), Inches(3.2))
+        stripe.fill.solid()
+        stripe.fill.fore_color.rgb = RGBColor(0x00, 0xA3, 0xE0)
+        stripe.line.fill.background()
+
         b.prs.save(str(bad_pptx))
         res = lint_deck(bad_pptx)
         rules_hit = {e["rule"] for e in res["errors"]} | {w["rule"] for w in res["warnings"]}
         assert not res["passed"], "Expected linter to fail on AI-slop deck"
-        for expected in ("B-04", "B-05", "B-06", "B-10", "B-11"):
+        for expected in ("B-04", "B-05", "B-06", "B-10", "B-11", "B-14", "B-15"):
             assert expected in rules_hit, f"Expected linter to flag {expected}, got {rules_hit}"
         print(f"ANTI-AI-SLOP LINTER TEST PASSED: caught {sorted(rules_hit)}")
 

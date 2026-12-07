@@ -70,6 +70,12 @@ None yet.
 |----------|------|--------|-------------|-----------|
 | *(none)* | | | | |
 
+## Quick Tasks Completed
+
+| # | Description | Date | Status | Directory |
+|---|---|---|---|---|
+| 261208-1yv | Ban nested cards (B-15) and single-side card accent borders (B-14) | 2026-12-08 | complete | [261208-1yv](.planning/quick/261208-1yv-ban-nested-cards-and-single-side-card-ac) |
+
 ## Session Continuity
 
 Last session: 2026-12-06 20:05

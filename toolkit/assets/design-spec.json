@@ -291,7 +291,9 @@
     "corner_radii": {
       "standard_card_roundRect_adj": 6503,
       "pill_badge_roundRect_adj": 50000,
-      "avoid_oversized_pill_cards": true
+      "avoid_oversized_pill_cards": true,
+      "avoid_nested_cards": true,
+      "avoid_single_side_accent_borders": true
     }
   }
 }

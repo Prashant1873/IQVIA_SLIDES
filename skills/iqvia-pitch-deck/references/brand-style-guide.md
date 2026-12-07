@@ -92,6 +92,7 @@ Every slide uses **`Noto Sans`** (`Noto Sans Light` for 2026 display titles on C
 6. **Consulting Visual Idioms:**
    - **Chevron Ribbon:** `homePlate` (Step 1) + `chevron` (Steps 2–N) with fixed color cycle `#00A3E0 → #005587 → #43B02A → #00BFB3`, `2.25 pt` `#FFFFFF` separators, `12 pt` Bold `#FFFFFF` text.
    - **Harvey Balls:** `ellipse` (`0.205` / `0.299` / `0.361 in`, `0.75 pt` `#2B3A42`) + `arc` overlay (`adj1=16200000`; `adj2=0` for 25%, `5400000` for 50%, `10800000` for 75%).
-   - **Callouts:** `#FCF0D3` amber callout boxes (`noLine`, `11–12 pt`, bold lead-in) or `#E1EEF9` / `#F2F2F2` bottom full-width takeaway strips.
+   - **Callouts:** `#FCF0D3` amber callout boxes (`noLine`, `11–12 pt`, bold lead-in) or `#E1EEF9` / `#F2F2F2` bottom takeaway strips (borderless solid fill or uniform all-around `0.75–1.0 pt` border—**never** add a darker/colored accent stripe on only the left or top edge).
+   - **Cards & Containers:** Never nest cards inside another card (max 1 level of card containment). For multi-part comparisons (e.g., *Before vs. Now*), use a clean 2-column table under a `#005587` header banner, side-by-side single-level columns on the `#FFFFFF` canvas, or a `0.75 pt #CED9DF` hairline divider rather than inner shaded sub-cards.
    - **Corner Tags:** Top-right flush navy/cyan pill (`[11.015, 0.0, 2.318, 0.28]`, `#005587` or `#00A3E0`, `10–12 pt` Bold `#FFFFFF`) for `Module N` / `Case Study N` / `Illustrative`.
 7. **Closing (`Closing 2026-01` / `Closing 2026-02`):** `#140B42` full-bleed dark indigo canvas (`Closing 2026-02`) with `44 pt` `Noto Sans Light` `#FFFFFF` `"Thank you"`, right `#FFFFFF`/`#00CCFF` pill accents, optional contact block (`14 pt` Bold name + `14 pt` email | role), and white IQVIA logo.

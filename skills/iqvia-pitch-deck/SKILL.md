@@ -33,6 +33,7 @@ Load these bundled files as needed:
 3. **Anti-AI-Slop Bans:**
    - White `#FFFFFF` background on all content slides (gradients belong only on `Cover 2026-*` and `Closing 2026-*`).
    - Zero Unicode emojis (`🚀`, `💡`, `✅`), zero drop shadows, zero oversized pill cards (`adj=50000` is only for small badges/tags; cards use sharp `rect` or `adj=6503`).
+   - **No Nested Cards & No Single-Side Card Accent Borders (`B-14`, `B-15`):** Never nest shaded/bordered cards inside another card (max 1 card level; use a clean table or hairline divider inside a flat container instead), and never put a darker/colored accent border or stripe on only one side (left or top) of a card or callout box.
    - **Native Charts:** Set `has_legend = False` (`NO_LEGEND`), hide `valAx` + gridlines on stacked bars/columns (`overlap=100`, `gapWidth=80`), center `8–12 pt` data labels inside bars, use `1.5 pt` markerless lines, and place a compact borderless color-key legend table adjacent to the chart.
    - **Tables:** `#005587` or `#00A3E0` headers (`#FFFFFF` Bold), `#FFFFFF`/`#F2F2F2` alternating rows, `1.0 pt` `#CED9DF` inner grid + `1.0 pt` `#2B3A42` outer rules, left-aligned Col 0, center-aligned numeric columns.
    - **Slide Chrome:** Preserve `8 pt` footer/source citation (`[0.421, 6.986]`), IQVIA logo (`[11.348, 7.148]`), and `8 pt` `#959CA0` slide number (`[12.821, 7.157]`). Never leave empty `"Click to add image"` picture placeholders on any slide.
@@ -67,4 +68,4 @@ For custom slides built directly with `python-pptx`, always call `builder.add_cu
 Before returning any deck to the user, run:
 `python scripts/iqvia_deck_linter.py <output.pptx>`
 
-Fix every reported error and warning (off-grid bounds, missing footer, legacy fonts, native chart legends, unfilled picture placeholders, or alpha transparency) until `"passed": true` with `0` errors. If a presentation renderer (PowerPoint or LibreOffice) is available, convert slides to PNG and inspect visually for text clipping or crowding.
+Fix every reported error and warning (off-grid bounds, missing footer, legacy fonts, native chart legends, unfilled picture placeholders, alpha transparency, single-side card accent stripes, or nested cards) until `"passed": true` with `0` errors. If a presentation renderer (PowerPoint or LibreOffice) is available, convert slides to PNG and inspect visually for text clipping or crowding.
