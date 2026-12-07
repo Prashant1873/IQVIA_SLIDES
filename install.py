@@ -34,6 +34,14 @@ def _ignore_junk(_src: str, names: list[str]) -> list[str]:
     return [n for n in names if n == "__pycache__" or n.endswith((".pyc", ".pyo"))]
 
 
+def _format_cmd(exe: str, script: Path) -> str:
+    """Quote paths only when needed so Windows `cmd /c` avoids dual-quote stripping."""
+    exe_q = f'"{exe}"' if " " in exe else exe
+    script_s = str(script)
+    script_q = f'"{script_s}"' if " " in script_s else script_s
+    return f"{exe_q} {script_q}"
+
+
 def _copy_skill(repo_root: Path, dest_dir: Path, dry_run: bool) -> None:
     if dry_run:
         print(f"[dry-run] Would install skill files -> {dest_dir}")
@@ -246,13 +254,13 @@ def main() -> int:
             _install_python_deps(repo_root, args.dry_run)
         _copy_skill(repo_root, skill_dest, args.dry_run)
         if not args.no_hooks:
-            hook_script = skill_dest / "scripts" / HOOK_MARKER
-            hook_cmd = f'"{sys.executable}" "{hook_script}"'
+            hook_cmd = _format_cmd(sys.executable, skill_dest / "scripts" / HOOK_MARKER)
             _register_antigravity_hook(hooks_file, hook_cmd, args.dry_run)
         return 0
 
     base_home = (args.base_dir or Path.home()).resolve()
     skill_targets = [
+        base_home / ".gemini" / "config" / "skills" / SKILL_NAME,
         base_home / ".agents" / "skills" / SKILL_NAME,
         base_home / ".claude" / "skills" / SKILL_NAME,
         base_home / ".codex" / "skills" / SKILL_NAME,
@@ -274,19 +282,12 @@ def main() -> int:
         _copy_skill(repo_root, target, args.dry_run)
 
     if not args.no_hooks:
-        agy_hook_script = skill_targets[0] / "scripts" / HOOK_MARKER
-        claude_hook_script = skill_targets[1] / "scripts" / HOOK_MARKER
-        _register_antigravity_hook(
-            agy_hooks, f'"{sys.executable}" "{agy_hook_script}"', args.dry_run
-        )
-        _register_claude_hook(
-            claude_settings, f'"{sys.executable}" "{claude_hook_script}"', args.dry_run
-        )
+        agy_hook_cmd = _format_cmd(sys.executable, skill_targets[0] / "scripts" / HOOK_MARKER)
+        claude_hook_cmd = _format_cmd(sys.executable, skill_targets[2] / "scripts" / HOOK_MARKER)
+        _register_antigravity_hook(agy_hooks, agy_hook_cmd, args.dry_run)
+        _register_claude_hook(claude_settings, claude_hook_cmd, args.dry_run)
 
-    print("\nReady! Say 'IQVIA style slides' in a new conversation or run:")
-    print(
-        f'  "{sys.executable}" "{skill_targets[0] / "scripts" / "generate_from_json.py"}" <spec.json> <output.pptx>'
-    )
+    print("\nReady! Ask your AI chatbot for 'IQVIA style slides' in a new conversation.")
     return 0
 
 

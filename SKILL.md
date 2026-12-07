@@ -1,33 +1,25 @@
 ---
 name: iqvia-pitch-deck
-description: Use when creating, structuring, formatting, or auditing IQVIA style slides, IQVIA pitch decks, client proposals, approach notes, or consulting strategy presentations in PowerPoint (.pptx) using the IQVIA 2026 (V4.0.0) brand template.
+description: >-
+  Use whenever a user asks for IQVIA style slides, IQVIA-style slides, IQVIA pitch decks,
+  consulting presentations, client proposals, approach notes, or market assessment slides in
+  PowerPoint (.pptx). Automatically handle planning, IQVIA 2026 (V4.0.0) deck generation, and
+  compliance linting behind the scenes from conversational chat—never ask the user to write
+  JSON or run Python commands manually.
 metadata:
   category: presentation
   template_era: IQVIA_2026_V4.0.0
-  triggers: iqvia style slides, iqvia-style slides, iqvia pitch deck, consulting presentation, client proposal pptx, market assessment slides, approach note
+  triggers: iqvia style slides, iqvia-style slides, slides in iqvia style, iqvia pitch deck, consulting presentation, client proposal pptx, market assessment slides, approach note
 ---
 
 # IQVIA 2026 Pitch Deck Skill
 
 Generate executive-ready **IQVIA style slides** and consulting presentations that strictly match the **IQVIA 2026 (`V4.0.0`)** visual system—never generic AI slide designs and never legacy 2024 (`V3.0.0`) templates.
 
-## Global Installation & Auto-Invoke Hook
+## Autonomous Chatbot Execution Model
 
-To install globally across **Antigravity** (`~/.agents/skills/` + `~/.gemini/config/hooks.json`), **Claude Code** (`~/.claude/skills/` + `~/.claude/settings.json`), and **Codex** (`~/.codex/skills/`) in one command:
-
-```bash
-python install.py
-```
-
-Installing registers a lightweight prompt hook (`scripts/iqvia_prompt_hook.py`) so asking your agent for **"IQVIA style slides"** (or `"IQVIA pitch deck"` / `"IQVIA 2026 slides"`) automatically activates this skill and its builder/linter workflow.
-
-## Single-Command Deck Generation
-
-```bash
-python scripts/generate_from_json.py <deck_spec.json> <output.pptx>
-```
-
-`generate_from_json.py` builds the `.pptx` on top of `assets/iqvia_2026_master.pptx` and automatically runs `scripts/iqvia_deck_linter.py` before returning.
+- **Chat-First UX:** Users interact strictly through natural conversation (plain-English prompts, briefs, pasted data, or attached `.pptx`/documents). **Never** tell the user to manually author JSON specs or run Python scripts themselves.
+- **Behind-the-Scenes Build & QA:** You (the assistant) plan the storyline, invoke `scripts/generate_from_json.py` (or `IQVIADeckBuilder` from `scripts/iqvia_deck_builder.py`) autonomously, run `scripts/iqvia_deck_linter.py` until `0` errors remain, and deliver the finished `.pptx` file.
 
 ## Required References & Assets
 
@@ -36,7 +28,7 @@ Load these bundled files as needed:
 - **Anti-AI-Slop Guardrails:** `references/anti-ai-slop-ruleset.md`
 - **Narrative & Deck Arcs:** `references/pitch-narrative-grammar.md`
 - **Master Template:** `assets/iqvia_2026_master.pptx` (sanitized 35-layout `V4.0.0` master)
-- **Builder & Linter:** `scripts/iqvia_deck_builder.py`, `scripts/generate_from_json.py`, `scripts/iqvia_deck_linter.py`, `references/chart-cookbook.md`, and `references/json-schema.md` (never use checkmarks like `✓`/`✅`; use `add_harvey_ball`, RAG tints, or `"Yes"`/`"In Scope"` text)
+- **Builder, Schema & Linter:** `scripts/iqvia_deck_builder.py`, `scripts/generate_from_json.py`, `scripts/iqvia_deck_linter.py`, `references/chart-cookbook.md`, and `references/json-schema.md` (never use checkmarks like `✓`/`✅`; use `add_harvey_ball`, RAG tints, or `"Yes"`/`"In Scope"` text)
 
 ## Non-Negotiable IQVIA 2026 Rules
 
@@ -55,7 +47,7 @@ Load these bundled files as needed:
    - **Tables:** `#005587` or `#00A3E0` headers (`#FFFFFF` Bold), `#FFFFFF`/`#F2F2F2` alternating rows, `1.0 pt` `#CED9DF` inner grid + `1.0 pt` `#2B3A42` outer rules, left-aligned Col 0, center-aligned numeric columns.
    - **Slide Chrome:** Preserve `8 pt` footer/source citation (`[0.421, 6.986]`), IQVIA logo (`[11.348, 7.148]`), and `8 pt` `#959CA0` slide number (`[12.821, 7.157]`). Never leave empty `"Click to add image"` picture placeholders on any slide.
 
-## Workflow to Build a Deck
+## Agent Workflow to Build a Deck
 
 ### Step 1: Plan the Storyline First
 Read `references/pitch-narrative-grammar.md` and select the matching arc:
@@ -65,11 +57,12 @@ Read `references/pitch-narrative-grammar.md` and select the matching arc:
 
 Confirm that reading *only* the slide action titles sequentially tells a complete, executive story.
 
-### Step 2: Generate the `.pptx` Using the Toolkit
-Requires only Python (`python-pptx` and `lxml`). Either:
-- **Option A — Declarative JSON + CLI:** Write a deck JSON file following `references/json-schema.md` and run:
+### Step 2: Generate the `.pptx` Autonomously
+Requires only Python (`python-pptx` and `lxml`). Execute one of these options on the user's behalf:
+- **Option A — Declarative JSON + Generator:** Write a temporary deck JSON file following `references/json-schema.md` and execute:
   `python scripts/generate_from_json.py <deck_spec.json> <output.pptx>`
-- **Option B — Python Script:** Import `IQVIADeckBuilder` from `scripts/iqvia_deck_builder.py` to combine built-in slide archetypes:
+  *(Automatically builds on `assets/iqvia_2026_master.pptx` and runs the linter before exiting.)*
+- **Option B — Python Builder API:** Import `IQVIADeckBuilder` from `scripts/iqvia_deck_builder.py` to combine built-in slide archetypes:
   - *Structure & Scope:* `add_cover_slide`, `add_toc_slide`, `add_divider_slide`, `add_background_questions_slide`, `add_objectives_slide`, `add_chevron_approach_slide` (supports `badge` overrides e.g. `"0"`, single `"Description"` rows, embedded `mini_table` / `callout`), `add_process_steps_slide` (`vertical` or `horizontal` steps), `add_closing_slide`.
   - *Frameworks & Deliverables:* `add_columns_slide` (2–4 columns with auto header height, `intro` line, nested sub-bullets, `item_style="bullets"|"numbered"`, and per-column `bottom_callout`), `add_action_rows_slide` (`"rows"` for 01–0N strategic actionables or `"tiles"` for 4/6 deliverables), `add_kpi_strip_slide`, `add_2x2_matrix_slide`, `add_bubble_quadrant_slide` (quantitative 2×2 positioning with `#DBFFD6` sweet spot).
   - *Charts, Tables & Timelines:*
@@ -82,7 +75,11 @@ Requires only Python (`python-pptx` and `lxml`). Either:
 For custom slides built directly with `python-pptx`, always call `builder.add_custom_content_slide(...)` (or `set_action_title` + `set_footer`), keep all shapes within `x=[0.421, 12.821] in` and `y=[1.407, 6.868] in`, and adhere to `references/brand-style-guide.md`.
 
 ### Step 3: Mandatory Compliance Linting
-Before returning any deck to the user, run:
+Before returning any deck to the user, verify compliance by running:
 `python scripts/iqvia_deck_linter.py <output.pptx>`
 
 Fix every reported error and warning (off-grid bounds, missing footer, legacy fonts, native chart legends, unfilled picture placeholders, or alpha transparency) until `"passed": true` with `0` errors. If a presentation renderer (PowerPoint or LibreOffice) is available, convert slides to PNG and inspect visually for text clipping or crowding.
+
+## Installation Note (When User Asks to Install Globally)
+
+If the user asks you to install this skill repository globally (e.g. from GitHub), execute `python install.py` (or `python3 install.py`) from the repository root. This installs `SKILL.md` + `assets/` + `references/` + `scripts/` globally for Antigravity (`~/.gemini/config/skills/` & `~/.agents/skills/`), Claude Code (`~/.claude/skills/`), and Codex (`~/.codex/skills/`), installs `requirements.txt`, and registers `scripts/iqvia_prompt_hook.py` so future requests containing `"IQVIA style slides"` invoke this skill automatically.
