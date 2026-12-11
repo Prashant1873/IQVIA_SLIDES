@@ -1151,14 +1151,11 @@ class IQVIADeckBuilder:
                     b_content = (str(bottom_callout[0]) + " ", str(bottom_callout[1]))
                 bbox = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(by), Inches(col_w), Inches(bot_h))
                 _set_shape_fill(bbox, b_fill)
-                _set_shape_border(bbox, None)
-                bar_l = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(by), Inches(0.06), Inches(bot_h))
-                _set_shape_fill(bar_l, b_accent)
-                _set_shape_border(bar_l, None)
+                _set_shape_border(bbox, b_accent, 0.75)
                 btf = bbox.text_frame
                 btf.word_wrap = True
                 btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-                btf.margin_left = Inches(0.14)
+                btf.margin_left = Inches(0.12)
                 btf.margin_right = Inches(0.10)
                 _write_rich_paragraphs(btf, [b_content], size_pt=10.0, color_hex=CHARCOAL, bullet=False, space_after_pt=2.0)
         return slide
@@ -1184,11 +1181,7 @@ class IQVIADeckBuilder:
             accent = k.get("color", COLUMN_HEADER_CYCLE[i % len(COLUMN_HEADER_CYCLE)])
             card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y0), Inches(card_w), Inches(card_h))
             _set_shape_fill(card, LIGHT_GRAY)
-            _set_shape_border(card, None)
-
-            top_bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y0), Inches(card_w), Inches(0.08))
-            _set_shape_fill(top_bar, accent)
-            _set_shape_border(top_bar, None)
+            _set_shape_border(card, BORDER_GRAY, 0.75)
 
             tf = _box_text(card, left=0.22, right=0.22, top=0.18, bottom=0.10)
             p_val = tf.paragraphs[0]
@@ -1688,10 +1681,7 @@ class IQVIADeckBuilder:
 
                 card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(tw), Inches(th))
                 _set_shape_fill(card, LIGHT_GRAY)
-                _set_shape_border(card, None)
-                top_b = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(tw), Inches(0.08))
-                _set_shape_fill(top_b, col)
-                _set_shape_border(top_b, None)
+                _set_shape_border(card, BORDER_GRAY, 0.75)
 
                 badge = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x + 0.22), Inches(y + 0.26), Inches(0.56), Inches(0.56))
                 _set_shape_fill(badge, col)

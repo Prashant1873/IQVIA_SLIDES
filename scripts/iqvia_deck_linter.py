@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from pptx import Presentation
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 
 def _resolve_spec() -> Path:
     for cand in (
@@ -50,6 +50,25 @@ def _rgb_hex(color_obj: Any) -> str | None:
     except Exception:
         return None
     return None
+
+
+_A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+_P_NS = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+
+
+def _shape_has_solid_fill(sp_pr: Any) -> bool:
+    if sp_pr is None:
+        return False
+    return sp_pr.find(f"{_A_NS}solidFill") is not None and sp_pr.find(f"{_A_NS}noFill") is None
+
+
+def _shape_has_visible_border(sp_pr: Any) -> bool:
+    if sp_pr is None:
+        return False
+    ln = sp_pr.find(f"{_A_NS}ln")
+    if ln is None or ln.find(f"{_A_NS}noFill") is not None:
+        return False
+    return ln.find(f"{_A_NS}solidFill") is not None or "w" in ln.attrib
 
 
 def _detached_labels(shapes: Any, slide_width: int, slide_height: int):
@@ -155,11 +174,17 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
             add_issue(errors, "B-16", s_idx, f"Move text from {label!r} into the native text frame of {owner!r}")
 
         # Inspect all shapes on slide
+        card_rects: list[dict[str, Any]] = []
+        thin_stripes: list[dict[str, Any]] = []
+        chart_boxes: list[tuple[float, float, float, float]] = []
+
         for shp in slide.shapes:
             x_in = shp.left / 914400.0
             y_in = shp.top / 914400.0
-            r_in = (shp.left + shp.width) / 914400.0
-            b_in = (shp.top + shp.height) / 914400.0
+            w_in = shp.width / 914400.0
+            h_in = shp.height / 914400.0
+            r_in = x_in + w_in
+            b_in = y_in + h_in
 
             # B-12: Bounds check on content slides (skip footer, corner tags, full-bleed special slides)
             is_footer_ph = shp.is_placeholder and shp.placeholder_format.idx == 3
@@ -175,10 +200,33 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                 add_issue(errors, "B-12", s_idx, f"Placeholder {shp.name!r} has zero width/height ({shp.width}x{shp.height})")
 
             # Text checks: B-04 (emojis), B-11 (fonts), B-13 (no alpha transparency on fills), palette
-            sp_pr = shp._element.find("{http://schemas.openxmlformats.org/presentationml/2006/main}spPr")
+            sp_pr = shp._element.find(f"{_P_NS}spPr")
             if not is_special and sp_pr is not None:
-                if sp_pr.findall(".//{http://schemas.openxmlformats.org/drawingml/2006/main}alpha"):
+                if sp_pr.findall(f".//{_A_NS}alpha"):
                     add_issue(warnings, "B-13", s_idx, f"Shape {shp.name!r} uses alpha transparency; use solid IQVIA tint hex instead")
+
+            if not is_special and shp.has_chart:
+                chart_boxes.append((x_in, y_in, r_in, b_in))
+
+            if (
+                not is_special
+                and not shp.is_placeholder
+                and not is_top_tag
+                and shp.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE
+                and shp.auto_shape_type in (MSO_SHAPE.RECTANGLE, MSO_SHAPE.ROUNDED_RECTANGLE)
+            ):
+                has_fill = _shape_has_solid_fill(sp_pr)
+                has_border = _shape_has_visible_border(sp_pr)
+                txt_empty = not (shp.has_text_frame and shp.text_frame.text.strip())
+                if has_fill and txt_empty and ((w_in <= 0.14 and h_in >= 0.35) or (h_in <= 0.14 and w_in >= 0.60)):
+                    thin_stripes.append(
+                        {"name": shp.name, "x": x_in, "y": y_in, "w": w_in, "h": h_in, "r": r_in, "b": b_in}
+                    )
+                elif (has_fill or has_border) and w_in >= 0.80 and h_in >= 0.45 and not (w_in >= 13.0 and h_in >= 7.0):
+                    card_rects.append(
+                        {"name": shp.name, "x": x_in, "y": y_in, "w": w_in, "h": h_in, "r": r_in, "b": b_in}
+                    )
+
             if shp.has_text_frame:
                 for p in shp.text_frame.paragraphs:
                     if EMOJI_RE.search(p.text):
@@ -211,6 +259,84 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                         add_issue(warnings, "B-06", s_idx, f"Chart {shp.name!r} has visible value-axis gridlines")
                 except ValueError:
                     pass
+
+        # B-14: Single-side darker/colored accent border stripes on cards
+        if not is_special:
+            for st in thin_stripes:
+                for crd in card_rects:
+                    on_left = (
+                        abs(st["x"] - crd["x"]) <= 0.06
+                        and st["r"] <= crd["x"] + 0.20
+                        and st["y"] >= crd["y"] - 0.05
+                        and st["b"] <= crd["b"] + 0.05
+                        and st["h"] >= crd["h"] * 0.65
+                    )
+                    on_right = (
+                        abs(st["r"] - crd["r"]) <= 0.06
+                        and st["x"] >= crd["r"] - 0.20
+                        and st["y"] >= crd["y"] - 0.05
+                        and st["b"] <= crd["b"] + 0.05
+                        and st["h"] >= crd["h"] * 0.65
+                    )
+                    on_top = (
+                        abs(st["y"] - crd["y"]) <= 0.06
+                        and st["b"] <= crd["y"] + 0.20
+                        and st["x"] >= crd["x"] - 0.05
+                        and st["r"] <= crd["r"] + 0.05
+                        and st["w"] >= crd["w"] * 0.65
+                    )
+                    on_bottom = (
+                        abs(st["b"] - crd["b"]) <= 0.06
+                        and st["y"] >= crd["b"] - 0.20
+                        and st["x"] >= crd["x"] - 0.05
+                        and st["r"] <= crd["r"] + 0.05
+                        and st["w"] >= crd["w"] * 0.65
+                    )
+                    if on_left or on_right or on_top or on_bottom:
+                        add_issue(
+                            errors,
+                            "B-14",
+                            s_idx,
+                            f"Single-side card accent border/stripe {st['name']!r} on {crd['name']!r}; never add a darker/colored border on only one side of a card",
+                        )
+                        break
+
+            # B-15: Nested cards (card inside a card)
+            def _contains_chart(box: dict[str, Any]) -> bool:
+                for cx1, cy1, cr1, cb1 in chart_boxes:
+                    mx, my = (cx1 + cr1) / 2.0, (cy1 + cb1) / 2.0
+                    if box["x"] - 0.05 <= mx <= box["r"] + 0.05 and box["y"] - 0.05 <= my <= box["b"] + 0.05:
+                        return True
+                return False
+
+            for i_idx, inner in enumerate(card_rects):
+                if inner["w"] < 1.20 or inner["h"] < 0.60:
+                    continue
+                for o_idx, outer in enumerate(card_rects):
+                    if i_idx == o_idx or _contains_chart(outer):
+                        continue
+                    is_hdr_band = abs(inner["w"] - outer["w"]) <= 0.15 and (
+                        abs(inner["y"] - outer["y"]) <= 0.08 or abs(inner["b"] - outer["b"]) <= 0.08
+                    )
+                    if is_hdr_band:
+                        continue
+                    contained = (
+                        inner["x"] >= outer["x"] - 0.02
+                        and inner["r"] <= outer["r"] + 0.02
+                        and inner["y"] >= outer["y"] - 0.02
+                        and inner["b"] <= outer["b"] + 0.02
+                    )
+                    meaningfully_smaller = (outer["w"] - inner["w"] >= 0.20 or outer["h"] - inner["h"] >= 0.20) and (
+                        inner["w"] * inner["h"] < outer["w"] * outer["h"] * 0.92
+                    )
+                    if contained and meaningfully_smaller:
+                        add_issue(
+                            errors,
+                            "B-15",
+                            s_idx,
+                            f"Nested card {inner['name']!r} inside {outer['name']!r}; never place cards inside cards",
+                        )
+                        break
 
     return {
         "file": str(path),
