@@ -23,6 +23,7 @@
 | **B-13** | **Alpha Transparency on Content Shapes** (PowerPoint shape fill transparency slider `<a:alpha>`) | Per IQVIA `V4.0.0` guidance, transparent fills fail to print/export cleanly to PDF | Use solid official `75% / 50% / 25%` tint hexes from `design-spec.json` (`official_tint_ladder`) instead |
 | **B-14** | **Single-Side Darker/Colored Accent Borders on Cards** (a thick accent stripe/bar along only the left or top edge of a card or callout box) | Pure SaaS/AI-slop artifact (`border-left` / `border-top` web-card look) never built by human consulting teams | Use a borderless solid tint (`#F2F2F2`, `#E1EEF9`, `#FCF0D3`), a uniform all-around border (`0.75–1.5 pt`), or a full-width text header band (`0.38–0.50 in`) |
 | **B-15** | **Nested Cards (Card-Inside-Card Containers)** (placing shaded or bordered sub-cards inside an outer card box, e.g., before/after boxes inside an outer rounded card) | Looks robotic and over-boxed; wastes horizontal padding and signals AI-generated slides | Keep containment to **max 1 card level**: use a clean 2-column table under a top banner, side-by-side single-level cards on `#FFFFFF`, or a thin `0.75 pt #CED9DF` hairline divider inside a single flat container |
+| **B-16** | A separate text box layered over a card, badge, banner, callout, or table cell | Moving or resizing the box leaves its text behind | Write the text in the shape or cell's native text frame. Use paragraphs, runs, padding, and wrapping to keep all lines inside. |
 
 ---
 

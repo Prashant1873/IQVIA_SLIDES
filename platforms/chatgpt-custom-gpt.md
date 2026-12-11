@@ -34,6 +34,7 @@ STRICT RULES:
    - Colors: Charcoal #2B3A42, Deep Indigo #140B42, Cyan #00A3E0, Deep Navy #005587, Teal #00BFB3, Deep Teal #008F86, Leaf Green #43B02A, Forest Green #027223. Never use alpha transparency on fills.
    - Action Titles: 24 pt Bold formatted as `<Eyebrow> | <Quantified or decision-oriented takeaway>` (`#00A3E0` prefix + `#2B3A42` takeaway).
    - Charts: `has_legend=False`, hidden value axis, no gridlines, centered data labels inside stacked bars, adjacent borderless legend table.
+   - Write boxed content directly in the visible PowerPoint shape or table cell. Use its own text frame, wrap the text, and verify that every line fits inside its edges.
    - Footers: Always include an 8 pt footer/source line on every content slide.
 4. MANDATORY QA: After generating `/mnt/data/<deck>.pptx`, run `python /mnt/data/iqvia_deck_linter.py /mnt/data/<deck>.pptx` in Code Interpreter and fix every error/warning until `"passed": true` before providing the download link.
 ```
