@@ -18,7 +18,7 @@ from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
 from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION, XL_MARKER_STYLE, XL_TICK_LABEL_POSITION
 from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
@@ -124,6 +124,18 @@ def _set_shape_border(shape: Any, color_hex: str | None = None, width_pt: float 
             prst.set("val", dash)
 
 
+def _box_text(shape: Any, *, left: float, right: float, top: float, bottom: float) -> Any:
+    """Keep editable text inside the shape using inch-based insets."""
+    tf = shape.text_frame
+    tf.word_wrap = True
+    tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+    tf.vertical_anchor = MSO_ANCHOR.TOP
+    tf.paragraphs[0].alignment = PP_ALIGN.LEFT
+    tf.margin_left, tf.margin_right = Inches(left), Inches(right)
+    tf.margin_top, tf.margin_bottom = Inches(top), Inches(bottom)
+    return tf
+
+
 def _set_shape_fill(shape: Any, color_hex: str | None) -> None:
     if color_hex is None:
         shape.fill.background()
@@ -207,11 +219,12 @@ def _write_rich_paragraphs(
     bullet: bool = False,
     space_after_pt: float = 4.0,
     align: PP_ALIGN = PP_ALIGN.LEFT,
+    append: bool = False,
 ) -> None:
     """Write paragraphs supporting plain strings, `(bold_lead, body)`, indented sub-bullets, or dicts."""
     tf.word_wrap = True
     for i, item in enumerate(items):
-        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p = tf.paragraphs[0] if i == 0 and not append else tf.add_paragraph()
         p.alignment = align
         p.space_after = Pt(space_after_pt)
         lvl = 0
@@ -287,6 +300,13 @@ class IQVIADeckBuilder:
     def save(self, out_path: str | Path) -> Path:
         out = Path(out_path)
         out.parent.mkdir(parents=True, exist_ok=True)
+        for slide in self.prs.slides:
+            for shape in slide.shapes:
+                if shape.has_text_frame and shape.text.strip():
+                    tf = shape.text_frame
+                    tf.auto_size = MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+                    if tf.word_wrap is None:
+                        tf.word_wrap = True
         self.prs.save(str(out))
         return out
 
@@ -1084,56 +1104,23 @@ class IQVIADeckBuilder:
             hr.text = col["header"]
             _set_run_font(hr, name="Noto Sans", size_pt=hdr_pt, bold=True, color_hex=WHITE)
 
-            cur_y = y0 + hdr_h + 0.12
+            tf = _box_text(card, left=0.20, right=0.18, top=hdr_h + 0.12, bottom=0.10)
+            intro = col.get("intro")
             bullets = col.get("bullets", [])
-
-            if col.get("intro"):
-                intro_lines = max(1, math.ceil(len(str(col["intro"])) / max(20.0, (col_w - 0.24) * 9.2)))
-                ih = 0.20 * intro_lines + 0.04
-                itb = slide.shapes.add_textbox(Inches(x + 0.12), Inches(cur_y), Inches(col_w - 0.24), Inches(ih))
-                itf = itb.text_frame
-                itf.word_wrap = True
-                itf.margin_left = itf.margin_right = itf.margin_top = itf.margin_bottom = 0
-                ir = itf.paragraphs[0].add_run()
-                ir.text = str(col["intro"])
-                _set_run_font(ir, name="Noto Sans", size_pt=body_pt, bold=True, color_hex=DEEP_NAVY)
-                cur_y += ih + 0.04
+            if intro:
+                _write_rich_paragraphs(tf, [{"text": intro, "bold": True, "color": DEEP_NAVY}], size_pt=body_pt)
 
             if item_style == "numbered" and bullets:
-                avail_h = (y0 + card_h - 0.10) - cur_y
-                row_h = avail_h / len(bullets)
-                for b_idx, item in enumerate(bullets):
-                    ry = cur_y + b_idx * row_h
-                    badge_sz = 0.34
-                    badge = slide.shapes.add_shape(
-                        MSO_SHAPE.OVAL, Inches(x + 0.14), Inches(ry + 0.06), Inches(badge_sz), Inches(badge_sz)
-                    )
-                    _set_shape_fill(badge, hdr_color)
-                    _set_shape_border(badge, None)
-                    btf = badge.text_frame
-                    btf.margin_left = btf.margin_right = btf.margin_top = btf.margin_bottom = 0
-                    btf.vertical_anchor = MSO_ANCHOR.MIDDLE
-                    bp = btf.paragraphs[0]
-                    bp.alignment = PP_ALIGN.CENTER
-                    br = bp.add_run()
-                    br.text = str(b_idx + 1)
-                    _set_run_font(br, name="Noto Sans", size_pt=11.0, bold=True, color_hex=WHITE)
-
-                    btb = slide.shapes.add_textbox(
-                        Inches(x + 0.14 + badge_sz + 0.10), Inches(ry + 0.02), Inches(col_w - 0.34 - badge_sz), Inches(row_h - 0.08)
-                    )
-                    btf2 = btb.text_frame
-                    btf2.margin_left = btf2.margin_right = btf2.margin_top = btf2.margin_bottom = 0
-                    _write_rich_paragraphs(btf2, [item], size_pt=min(11.0, body_pt), color_hex=CHARCOAL, bullet=False, space_after_pt=2.0)
-
-                    if b_idx < len(bullets) - 1:
-                        rule = slide.shapes.add_connector(
-                            1, Inches(x + 0.14), Inches(ry + row_h - 0.04), Inches(x + col_w - 0.14), Inches(ry + row_h - 0.04)
-                        )
-                        rule.line.color.rgb = rgb(GRID_GRAY)
-                        rule.line.width = Pt(0.75)
+                _write_rich_paragraphs(tf, bullets, size_pt=min(11.0, body_pt), space_after_pt=8, append=bool(intro))
+                for number, paragraph in enumerate(tf.paragraphs[-len(bullets):], start=1):
+                    props = paragraph._p.get_or_add_pPr()
+                    for old in props.xpath("./a:buFont | ./a:buChar"):
+                        props.remove(old)
+                    props.set("marL", str(Inches(0.32)))
+                    props.set("indent", str(-Inches(0.30)))
+                    etree.SubElement(props, qn("a:buAutoNum"), type="arabicPeriod", startAt=str(number))
             else:
-                avail_h = (y0 + card_h - 0.10) - cur_y
+                avail_h = card_h - hdr_h - 0.22
                 cpl_b = max(24.0, (col_w - 0.44) * 8.4)
                 est_lines = sum(
                     max(1, math.ceil(len(("".join(map(str, it)) if isinstance(it, (list, tuple)) else str(it))) / cpl_b))
@@ -1147,9 +1134,7 @@ class IQVIADeckBuilder:
                 if est_lines * 0.20 + max(0, len(bullets) - 1) * 0.05 > avail_h:
                     col_pt = min(col_pt, 9.5)
                     sp_pt = 2.2
-                tb = slide.shapes.add_textbox(Inches(x + 0.12), Inches(cur_y), Inches(col_w - 0.24), Inches(avail_h))
-                tb.text_frame.margin_top = tb.text_frame.margin_bottom = 0
-                _write_rich_paragraphs(tb.text_frame, bullets, size_pt=col_pt, color_hex=CHARCOAL, bullet=True, space_after_pt=sp_pt)
+                _write_rich_paragraphs(tf, bullets, size_pt=col_pt, bullet=True, space_after_pt=sp_pt, append=bool(intro))
 
             if bottom_callout:
                 by = y0 + card_h + 0.12
@@ -1205,9 +1190,7 @@ class IQVIADeckBuilder:
             _set_shape_fill(top_bar, accent)
             _set_shape_border(top_bar, None)
 
-            tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y0 + 0.18), Inches(card_w - 0.28), Inches(card_h - 0.28))
-            tf = tb.text_frame
-            tf.word_wrap = True
+            tf = _box_text(card, left=0.22, right=0.22, top=0.18, bottom=0.10)
             p_val = tf.paragraphs[0]
             p_val.space_after = Pt(4)
             r_val = p_val.add_run()
@@ -1236,9 +1219,7 @@ class IQVIADeckBuilder:
                 box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(ph))
                 _set_shape_fill(box, WHITE)
                 _set_shape_border(box, GRID_GRAY, 1.0)
-                ptb = slide.shapes.add_textbox(Inches(px + 0.14), Inches(py + 0.12), Inches(pw - 0.28), Inches(ph - 0.22))
-                tf = ptb.text_frame
-                tf.word_wrap = True
+                tf = _box_text(box, left=0.22, right=0.22, top=0.16, bottom=0.12)
                 h_p = tf.paragraphs[0]
                 h_p.space_after = Pt(6)
                 hr = h_p.add_run()
@@ -1288,10 +1269,6 @@ class IQVIADeckBuilder:
             other_w = 12.821 - other_x
 
         # Chart background card (#F2F2F2, no border)
-        card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(chart_x), Inches(y0), Inches(chart_w), Inches(pane_h))
-        _set_shape_fill(card, LIGHT_GRAY)
-        _set_shape_border(card, None)
-
         chart_top = y0 + 0.12
         if chart_spec.get("title"):
             ctb = slide.shapes.add_textbox(Inches(chart_x + 0.14), Inches(chart_top), Inches(chart_w - 0.28), Inches(0.32))
@@ -1462,7 +1439,8 @@ class IQVIADeckBuilder:
             sx = 0.421 + tbl_w + 0.24
             sw = 12.821 - sx
             sh = tbl_h
-            s_card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(sx), Inches(y0), Inches(sw), Inches(sh))
+            legend_h = 1.15 if sidebar.get("harvey_legend") else 0.0
+            s_card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(sx), Inches(y0), Inches(sw), Inches(sh - legend_h))
             _set_shape_fill(s_card, ICE_BLUE)
             _set_shape_border(s_card, header_color, 1.25)
 
@@ -1477,10 +1455,7 @@ class IQVIADeckBuilder:
             hr.text = sidebar.get("title", "KEY TAKEAWAY")
             _set_run_font(hr, name="Noto Sans", size_pt=11.5, bold=True, color_hex=WHITE)
 
-            body_h = sh - 0.56 - (1.15 if sidebar.get("harvey_legend") else 0.0)
-            stb = slide.shapes.add_textbox(Inches(sx + 0.14), Inches(y0 + 0.56), Inches(sw - 0.28), Inches(body_h))
-            stf = stb.text_frame
-            stf.word_wrap = True
+            stf = _box_text(s_card, left=0.18, right=0.18, top=0.56, bottom=0.10)
             items_to_write: list[Any] = []
             if sidebar.get("headline"):
                 items_to_write.append({"text": sidebar["headline"], "bold": True, "color": header_color, "size_pt": 12.0, "bullet": False})
@@ -1557,8 +1532,8 @@ class IQVIADeckBuilder:
             br.text = q["header"]
             _set_run_font(br, name="Noto Sans", size_pt=12.5, bold=True, color_hex=WHITE)
 
-            tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y + 0.46), Inches(qw - 0.28), Inches(qh - 0.56))
-            _write_rich_paragraphs(tb.text_frame, q.get("bullets", []), size_pt=11.5, color_hex=CHARCOAL, bullet=True, space_after_pt=4.0)
+            tf = _box_text(card, left=0.20, right=0.20, top=0.48, bottom=0.10)
+            _write_rich_paragraphs(tf, q.get("bullets", []), size_pt=11.5, bullet=True)
         return slide
 
     def add_process_steps_slide(
@@ -1616,7 +1591,7 @@ class IQVIADeckBuilder:
                 hr.text = st.get("badge", f"Step {i + 1}")
                 _set_run_font(hr, name="Noto Sans", size_pt=12.5, bold=True, color_hex=WHITE)
 
-                tb = slide.shapes.add_textbox(Inches(x + 0.14), Inches(y0 + 0.64), Inches(cw - 0.28), Inches(ch - 0.78))
+                tf = _box_text(card, left=0.20, right=0.20, top=0.64, bottom=0.14)
                 items: list[Any] = []
                 if st.get("title"):
                     items.append({"text": st["title"], "bold": True, "color": DEEP_NAVY, "size_pt": 12.5, "bullet": False})
@@ -1624,7 +1599,7 @@ class IQVIADeckBuilder:
                     items.append({"text": st["text"], "bullet": False, "size_pt": 11.0})
                 for b in st.get("bullets", []):
                     items.append(b)
-                _write_rich_paragraphs(tb.text_frame, items, size_pt=11.0, color_hex=CHARCOAL, bullet=True, space_after_pt=6.0)
+                _write_rich_paragraphs(tf, items, size_pt=11.0, color_hex=CHARCOAL, bullet=True, space_after_pt=6.0)
                 if i < n - 1:
                     arr = slide.shapes.add_shape(
                         MSO_SHAPE.RIGHT_TRIANGLE, Inches(x + cw + 0.05), Inches(y0 + ch / 2 - 0.12), Inches(0.18), Inches(0.24)
@@ -1730,11 +1705,10 @@ class IQVIADeckBuilder:
                 br.text = str(it.get("badge", f"{i + 1:02d}"))
                 _set_run_font(br, name="Noto Sans", size_pt=14.0, bold=True, color_hex=WHITE)
 
-                htb = slide.shapes.add_textbox(Inches(x + 0.92), Inches(y + 0.24), Inches(tw - 1.12), Inches(0.62))
-                htf = htb.text_frame
-                htf.word_wrap = True
-                htf.vertical_anchor = MSO_ANCHOR.MIDDLE
-                hr = htf.paragraphs[0].add_run()
+                tf = _box_text(card, left=0.92, right=0.18, top=0.26, bottom=0.12)
+                heading = tf.paragraphs[0]
+                heading.space_after = Pt(8)
+                hr = heading.add_run()
                 hr.text = it.get("headline", it.get("title", ""))
                 _set_run_font(hr, name="Noto Sans", size_pt=15.0, bold=True, color_hex=DEEP_NAVY)
 
@@ -1743,9 +1717,7 @@ class IQVIADeckBuilder:
                     body_items.append({"text": it["text"], "bullet": False, "size_pt": 11.5})
                 for b in it.get("bullets", []):
                     body_items.append(b)
-                if body_items:
-                    btb = slide.shapes.add_textbox(Inches(x + 0.22), Inches(y + 0.96), Inches(tw - 0.44), Inches(th - 1.08))
-                    _write_rich_paragraphs(btb.text_frame, body_items, size_pt=11.5, color_hex=CHARCOAL, bullet=True, space_after_pt=5.0)
+                _write_rich_paragraphs(tf, body_items, size_pt=11.5, bullet=True, space_after_pt=5.0, append=True)
             return slide
 
         # Stacked horizontal action rows with circular numbered badges + bottom accent line
@@ -1822,6 +1794,7 @@ class IQVIADeckBuilder:
             ntb = slide.shapes.add_textbox(Inches(9.25), Inches(y0), Inches(3.57), Inches(0.24))
             ntf = ntb.text_frame
             ntf.margin_left = ntf.margin_right = ntf.margin_top = ntf.margin_bottom = 0
+            ntf.margin_right = Inches(0.05)
             np = ntf.paragraphs[0]
             np.alignment = PP_ALIGN.RIGHT
             nr = np.add_run()
@@ -1834,8 +1807,9 @@ class IQVIADeckBuilder:
         x_lbl_h = 0.32
         px = 0.94
         pw = 12.821 - px
-        py = y0
-        ph = (6.86 - foot_h - (0.10 if footnote else 0.0) - x_lbl_h) - py
+        caption_h = 0.44
+        py = y0 + caption_h
+        ph = (6.86 - foot_h - (0.10 if footnote else 0.0) - x_lbl_h - caption_h) - py
 
         mid_x_pct = float(x_axis.get("mid", 50.0))
         mid_y_pct = float(y_axis.get("mid", 50.0))
@@ -1843,26 +1817,21 @@ class IQVIADeckBuilder:
         mid_y = py + (1.0 - mid_y_pct / 100.0) * ph
 
         quad_boxes = {
-            "top_left": (px, py, mid_x - px, mid_y - py, PP_ALIGN.LEFT),
-            "top_right": (mid_x, py, (px + pw) - mid_x, mid_y - py, PP_ALIGN.RIGHT),
-            "bottom_left": (px, mid_y, mid_x - px, (py + ph) - mid_y, PP_ALIGN.LEFT),
-            "bottom_right": (mid_x, mid_y, (px + pw) - mid_x, (py + ph) - mid_y, PP_ALIGN.RIGHT),
+            "top_left": (px, y0, mid_x - px, PP_ALIGN.LEFT),
+            "top_right": (mid_x, y0, px + pw - mid_x, PP_ALIGN.RIGHT),
+            "bottom_left": (px, py + ph, mid_x - px, PP_ALIGN.LEFT),
+            "bottom_right": (mid_x, py + ph, px + pw - mid_x, PP_ALIGN.RIGHT),
         }
-        for qkey, (qx, qy, qw, qh, qalign) in quad_boxes.items():
-            fill_c = SWEET_SPOT_GREEN if qkey == sweet_spot else "#F8F9FA"
-            qrect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(qx), Inches(qy), Inches(qw), Inches(qh))
-            _set_shape_fill(qrect, fill_c)
-            _set_shape_border(qrect, GRID_GRAY, 0.75)
-
+        for qkey, (qx, qy, qw, qalign) in quad_boxes.items():
             qspec = quadrants.get(qkey, "")
             q_lbl = qspec.get("label", "") if isinstance(qspec, dict) else str(qspec)
             q_sub = qspec.get("subtitle", "") if isinstance(qspec, dict) else ""
-            if q_lbl:
-                is_bottom = qkey.startswith("bottom")
-                ly_q = (qy + qh - 0.50) if is_bottom else (qy + 0.08)
-                qtb = slide.shapes.add_textbox(Inches(qx + 0.12), Inches(ly_q), Inches(qw - 0.24), Inches(0.44))
-                qtf = qtb.text_frame
-                qtf.margin_left = qtf.margin_right = qtf.margin_top = qtf.margin_bottom = 0
+            if q_lbl or qkey == sweet_spot:
+                qrect = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(qx), Inches(qy), Inches(qw), Inches(caption_h))
+                _set_shape_fill(qrect, SWEET_SPOT_GREEN if qkey == sweet_spot else "#F8F9FA")
+                _set_shape_border(qrect, None)
+                qtf = _box_text(qrect, left=0.12, right=0.12, top=0.01, bottom=0.01)
+                qtf.vertical_anchor = MSO_ANCHOR.MIDDLE
                 qp = qtf.paragraphs[0]
                 qp.alignment = qalign
                 qr = qp.add_run()
@@ -1899,7 +1868,7 @@ class IQVIADeckBuilder:
         _set_run_font(yr, name="Noto Sans", size_pt=10.5, bold=True, color_hex=CHARCOAL)
 
         # Horizontal X-axis label
-        xtb = slide.shapes.add_textbox(Inches(px), Inches(py + ph + 0.04), Inches(pw), Inches(0.28))
+        xtb = slide.shapes.add_textbox(Inches(px), Inches(py + ph + caption_h + 0.04), Inches(pw), Inches(0.28))
         xtf = xtb.text_frame
         xtf.margin_left = xtf.margin_right = xtf.margin_top = xtf.margin_bottom = 0
         xp = xtf.paragraphs[0]
@@ -1941,6 +1910,7 @@ class IQVIADeckBuilder:
             # Label below bubble (place above if near bottom edge OR right above horizontal crosshair)
             place_above = (by_pct < 16.0) or (mid_y_pct <= by_pct <= mid_y_pct + 11.5)
             lbl_y = (cy - diam / 2 - 0.25) if place_above else (cy + diam / 2 + 0.02)
+            lbl_y = max(py, min(py + ph - 0.24, lbl_y))
             lbl_w = 1.85
             lbl_x = max(px + 0.04, min(px + pw - lbl_w - 0.04, cx - lbl_w / 2))
             ltb = slide.shapes.add_textbox(Inches(lbl_x), Inches(lbl_y), Inches(lbl_w), Inches(0.24))
@@ -1954,7 +1924,7 @@ class IQVIADeckBuilder:
             _set_run_font(lr, name="Noto Sans", size_pt=9.5, bold=True, color_hex=CHARCOAL)
 
         if footnote:
-            fy = py + ph + x_lbl_h + 0.06
+            fy = py + ph + caption_h + x_lbl_h + 0.06
             fbox = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(fy), Inches(12.400), Inches(foot_h))
             _set_shape_fill(fbox, LIGHT_GRAY)
             _set_shape_border(fbox, GRID_GRAY, 0.75)
@@ -2002,10 +1972,6 @@ class IQVIADeckBuilder:
         card_w = 8.95 if split_right else 12.400
         bot_callout_h = 0.86 if (callout and callout_position == "bottom") else 0.0
         card_h = (6.86 - y0) - (bot_callout_h + 0.14 if bot_callout_h else 0.0)
-
-        card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(card_w), Inches(card_h))
-        _set_shape_fill(card, LIGHT_GRAY)
-        _set_shape_border(card, None)
 
         ch_top = y0 + 0.10
         if chart_title:
@@ -2136,10 +2102,6 @@ class IQVIADeckBuilder:
         card_w = 6.25 if has_right else 12.400
         card_h = 6.86 - y0
         cagr_col_w = 1.35 if cagr_column else 0.0
-
-        card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(y0), Inches(card_w), Inches(card_h))
-        _set_shape_fill(card, LIGHT_GRAY)
-        _set_shape_border(card, None)
 
         ch_top = y0 + 0.12
         if chart_title:
@@ -2342,13 +2304,9 @@ class IQVIADeckBuilder:
             hdr_color = ch_spec.get("header_color", COLUMN_HEADER_CYCLE[i % len(COLUMN_HEADER_CYCLE)])
             use_hdr_bar = (n_rows == 1 and n >= 3) and bool(ch_spec.get("title"))
 
-            card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(ph))
-            _set_shape_fill(card, LIGHT_GRAY)
-            _set_shape_border(card, GRID_GRAY if n >= 3 else None, 0.75)
-
             inner_top = py + 0.05
             if use_hdr_bar:
-                hbar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw), Inches(0.36))
+                hbar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(px), Inches(py), Inches(pw - (1.40 if ch_spec.get("badge") else 0)), Inches(0.36))
                 _set_shape_fill(hbar, hdr_color)
                 _set_shape_border(hbar, None)
                 htf = hbar.text_frame
@@ -2372,6 +2330,7 @@ class IQVIADeckBuilder:
                 inner_top = py + 0.34
 
             if ch_spec.get("badge"):
+                inner_top = max(inner_top, py + 0.34)
                 bw = 0.96 if n_rows > 1 else 1.25
                 bx = px + pw - bw - 0.08
                 pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(bx), Inches(py + 0.05), Inches(bw), Inches(0.25))
@@ -2450,16 +2409,23 @@ class IQVIADeckBuilder:
             )
 
             if ch_spec.get("center_kpi") and kind == "doughnut":
-                ktb = slide.shapes.add_textbox(
-                    Inches(px + pw * 0.25), Inches(ch_top + ch_h * 0.34), Inches(pw * 0.50), Inches(ch_h * 0.32)
-                )
-                ktf = ktb.text_frame
+                # A centered chart title travels with the doughnut when the chart is edited.
+                title = chart.chart_title
+                ktf = title.text_frame
+                manual = etree.SubElement(title._element.find(qn("c:layout")), qn("c:manualLayout"))
+                font_pt = 14.0 if n_cols >= 3 else 18.0
+                # PowerPoint sizes the title to its text. Keep its default horizontal center.
+                title_height_pt = font_pt * 1.2 + 7.2
+                title_top = 0.5 - title_height_pt / (2 * graphic.height.pt)
+                for tag, value in (("xMode", "factor"), ("yMode", "edge"), ("x", "0"), ("y", str(title_top))):
+                    etree.SubElement(manual, qn(f"c:{tag}"), val=value)
+                title._element.find(qn("c:overlay")).set("val", "1")
                 ktf.vertical_anchor = MSO_ANCHOR.MIDDLE
                 kp = ktf.paragraphs[0]
                 kp.alignment = PP_ALIGN.CENTER
                 kr = kp.add_run()
                 kr.text = str(ch_spec["center_kpi"])
-                _set_run_font(kr, name="Noto Sans", size_pt=14.0 if n_cols >= 3 else 18.0, bold=True, color_hex=DEEP_NAVY)
+                _set_run_font(kr, name="Noto Sans", size_pt=font_pt, bold=True, color_hex=DEEP_NAVY)
 
             if ch_spec.get("cagr_pill"):
                 _draw_cagr_trend_pill(slide, px + 0.22, inner_top + 0.26, px + pw - 0.22, inner_top + 0.04, ch_spec["cagr_pill"])
@@ -2604,7 +2570,7 @@ class IQVIADeckBuilder:
         grid_bottom = lanes_y + phase_area_h + ms_hdr_h + ms_row_h * ms_count
 
         # Outer Gantt frame (0.75 pt #2B3A42)
-        frame = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.421), Inches(lanes_y), Inches(12.400), Inches(grid_bottom - lanes_y))
+        frame = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(grid_x), Inches(lanes_y), Inches(grid_w), Inches(grid_bottom - lanes_y))
         _set_shape_fill(frame, None)
         _set_shape_border(frame, CHARCOAL, 0.75)
 

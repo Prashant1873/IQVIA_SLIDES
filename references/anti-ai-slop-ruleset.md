@@ -21,6 +21,7 @@
 | **B-11** | **Non-Standard Fonts or Sizes** (`Inter`, `Roboto`, `Calibri`, `Aptos`, `Arial`, `28 pt` un-overridden action titles, `>16 pt` body bullets) | Breaks typography scale and wraps awkwardly across Windows/macOS | Enforce **`Noto Sans`** / **`Noto Sans Light`** strictly; keep action titles at `24 pt` (`22 pt` max wrap), body at `11–14 pt`, and footers at `8 pt` |
 | **B-12** | **Text Overflow & Overlapping Elements** (bullet lists spilling below `y = 6.868 in` onto footer chrome, or shapes extending past `x = 12.821 in`) | Instant visual defect in client meetings | Strictly constrain all content inside `[0.421, 1.407, 12.400, 5.462]` (or `y=1.862, h=5.006` with subhead) |
 | **B-13** | **Alpha Transparency on Content Shapes** (PowerPoint shape fill transparency slider `<a:alpha>`) | Per IQVIA `V4.0.0` guidance, transparent fills fail to print/export cleanly to PDF | Use solid official `75% / 50% / 25%` tint hexes from `design-spec.json` (`official_tint_ladder`) instead |
+| **B-16** | A separate text box layered over a card, badge, banner, callout, or table cell | Moving or resizing the box leaves its text behind | Write the text in the shape or cell's native text frame. Use paragraphs, runs, padding, and wrapping to keep all lines inside. |
 
 ---
 

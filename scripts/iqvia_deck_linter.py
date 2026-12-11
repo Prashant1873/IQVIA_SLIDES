@@ -1,7 +1,7 @@
 """IQVIA 2026 (V4.0.0) Compliance & Anti-AI-Slop Linter.
 
 Pure-Python validator verifying generated `.pptx` files against `design-spec.json`
-and the 13 Anti-AI-Slop rules (`B-01`..`B-13`).
+and the slide design rules in the bundled skill.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 def _resolve_spec() -> Path:
     for cand in (
@@ -49,6 +50,41 @@ def _rgb_hex(color_obj: Any) -> str | None:
     except Exception:
         return None
     return None
+
+
+def _detached_labels(shapes: Any, slide_width: int, slide_height: int):
+    """Find labels drawn over boxed regions in the same coordinate system and z-order."""
+    boxes = []
+    for shape in shapes:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from _detached_labels(shape.shapes, slide_width, slide_height)
+            continue
+
+        x, y, w, h = shape.left, shape.top, shape.width, shape.height
+        if w <= 0 or h <= 0:
+            continue
+        if shape.shape_type == MSO_SHAPE_TYPE.TEXT_BOX and shape.text.strip():
+            for bx, by, right, bottom, name in reversed(boxes):
+                overlap_w = max(0, min(x + w, right) - max(x, bx))
+                overlap_h = max(0, min(y + h, bottom) - max(y, by))
+                if overlap_w * overlap_h >= 0.85 * w * h:
+                    yield shape.name, name
+                    break
+
+        if shape.has_table:
+            boxes.append((x, y, x + w, y + h, shape.name))
+        elif shape.shape_type in (MSO_SHAPE_TYPE.AUTO_SHAPE, MSO_SHAPE_TYPE.TEXT_BOX):
+            # A full-slide background has no associated label.
+            if x <= 0 and y <= 0 and x + w >= slide_width and y + h >= slide_height:
+                continue
+            props = shape._element.spPr
+            style = shape._element
+            fill = props.xpath("./a:solidFill | ./a:gradFill | ./a:pattFill")
+            line = props.xpath("./a:ln[not(a:noFill)]")
+            themed_fill = not props.xpath("./a:noFill") and style.xpath("./p:style/a:fillRef[@idx!='0']")
+            themed_line = not props.xpath("./a:ln") and style.xpath("./p:style/a:lnRef[@idx!='0']")
+            if fill or line or themed_fill or themed_line:
+                boxes.append((x, y, x + w, y + h, shape.name))
 
 
 def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH) -> dict[str, Any]:
@@ -114,6 +150,9 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
             ftr_ph = next((p for p in slide.placeholders if p.placeholder_format.idx == 3), None)
             if ftr_ph is None or not ftr_ph.text.strip():
                 add_issue(warnings, "B-10", s_idx, "Content slide missing footer/source citation text")
+
+        for label, owner in _detached_labels(slide.shapes, prs.slide_width, prs.slide_height):
+            add_issue(errors, "B-16", s_idx, f"Move text from {label!r} into the native text frame of {owner!r}")
 
         # Inspect all shapes on slide
         for shp in slide.shapes:
