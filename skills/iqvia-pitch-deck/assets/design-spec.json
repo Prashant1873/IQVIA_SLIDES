@@ -203,6 +203,19 @@
       "footer_source": { "font": "Noto Sans", "size_pt": 8.0, "bold": false, "color": "#2B3A42" },
       "slide_number": { "font": "Noto Sans", "size_pt": 8.0, "bold": false, "color": "#959CA0" },
       "closing_title": { "font": "Noto Sans Light", "size_pt": 44.0, "bold": false, "color_light_bg": "#140B42", "color_dark_bg": "#FFFFFF" }
+    },
+    "bullet_glyphs": ["•", "-", "›", "»", "▪"],
+    "paragraph_spacing_pt": {
+      "space_before_main": [6.0, 12.0],
+      "space_before_main_default": 10.0,
+      "space_before_sub": [3.0, 10.0]
+    },
+    "title_rules": {
+      "max_lines": 2,
+      "no_orphan_words": true,
+      "never_widen_title_box": true,
+      "min_body_font_pt": 11.0,
+      "dense_grid_min_pt": 10.0
     }
   },
   "layouts_2026": {
@@ -294,6 +307,15 @@
       "avoid_oversized_pill_cards": true,
       "avoid_nested_cards": true,
       "avoid_single_side_accent_borders": true
+    },
+    "word_diet": {
+      "avoid_contractions": true,
+      "avoid_ordinal_dates": true,
+      "avoid_apostrophe_decades": true,
+      "spell_out_one_to_nine_in_prose": true,
+      "abbreviations": { "thousand": ["000", "K"], "million": ["M", "Mn"], "billion": ["Bn"] },
+      "banned_anti_competitive_terms": ["lobbying", "influencing", "defending", "gouging", "reaping", "blocking", "dominating"],
+      "sensitive_terms": ["niching", "switching", "ensuring", "promoting", "pr risk", "incentivizing", "bundling"]
     }
   }
 }

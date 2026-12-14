@@ -75,6 +75,7 @@ None yet.
 | # | Description | Date | Status | Directory |
 |---|---|---|---|---|
 | 261208-1yv | Ban nested cards (B-15) and single-side card accent borders (B-14) | 2026-12-08 | complete | [261208-1yv](.planning/quick/261208-1yv-ban-nested-cards-and-single-side-card-ac) |
+| 261214-euf | Inculcate IQVIA PowerPoint 101 2026 training learnings and archive PPTX | 2026-12-14 | complete | [261214-euf](.planning/quick/261214-euf-inculcate-iqvia-powerpoint-101-2026-trai) |
 
 ## Session Continuity
 

@@ -188,7 +188,7 @@ def test_build_full_iqvia_2026_pitch_deck() -> None:
             columns=[
                 {
                     "header": "Field Readiness",
-                    "bullets": [("Territory Design: ", "Rebalance oncology rep coverage.")],
+                    "bullets": [("Territory Design: ", "Rebalance oncology rep coverage."), "  - Focus on top-decile centers"],
                     "bottom_callout": ("Impact:", "15% faster reach to top decile centers."),
                 },
                 {
@@ -197,6 +197,18 @@ def test_build_full_iqvia_2026_pitch_deck() -> None:
                     "bottom_callout": ("Impact:", "Real-time visibility on early adoption."),
                 },
             ],
+        )
+        b.add_chart_table_split_slide(
+            eyebrow="Regional Mix",
+            takeaway="Market B drives half of Product Y sales while Product X leads in Market C",
+            chart_spec={
+                "title": "Product Y Regional Mix (%)",
+                "kind": "pie",
+                "categories": ["Market A", "Market B", "Market C", "Market D"],
+                "series": [("Share", [15, 50, 25, 10])],
+                "colors": ["#00A3E0", "#005587", "#008F86", "#43B02A"],
+            },
+            callout=("Chart Rule:", "Pie charts highlight relativity; use 100% stacked columns for comparability."),
         )
         b.add_action_rows_slide(
             eyebrow="Deliverables",
@@ -219,7 +231,7 @@ def test_build_full_iqvia_2026_pitch_deck() -> None:
 
         b.save(out_pptx)
         res = lint_deck(out_pptx)
-        assert res["slides"] == 15, f"Expected 15 slides, got {res['slides']}"
+        assert res["slides"] == 16, f"Expected 16 slides, got {res['slides']}"
         assert res["passed"], f"Linter failed on synthetic IQVIA 2026 deck: {res}"
         assert res["warning_count"] == 0, f"Unexpected warnings: {res['warnings']}"
         print(f"SYNTHETIC DECK LINT PASSED: {res['slides']} slides, 0 errors, 0 warnings")
@@ -259,11 +271,15 @@ def test_linter_catches_ai_slop() -> None:
         stripe.fill.fore_color.rgb = RGBColor(0x00, 0xA3, 0xE0)
         stripe.line.fill.background()
 
+        # Violate B-17 (anti-competitive term + contraction + ordinal date)
+        word_box = slide.shapes.add_textbox(Inches(1.0), Inches(5.3), Inches(4.5), Inches(0.8))
+        word_box.text_frame.text = "Competitors don't avoid gouging before 29th June."
+
         b.prs.save(str(bad_pptx))
         res = lint_deck(bad_pptx)
         rules_hit = {e["rule"] for e in res["errors"]} | {w["rule"] for w in res["warnings"]}
         assert not res["passed"], "Expected linter to fail on AI-slop deck"
-        for expected in ("B-04", "B-05", "B-06", "B-10", "B-11", "B-14", "B-15"):
+        for expected in ("B-04", "B-05", "B-06", "B-10", "B-11", "B-14", "B-15", "B-17"):
             assert expected in rules_hit, f"Expected linter to flag {expected}, got {rules_hit}"
         print(f"ANTI-AI-SLOP LINTER TEST PASSED: caught {sorted(rules_hit)}")
 

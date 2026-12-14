@@ -27,15 +27,17 @@ Load these bundled files as needed:
    - Font: **`Noto Sans`** (`Noto Sans Light` for Cover, TOC, Divider, and Closing display titles). Never use `Arial`, `Calibri`, `Aptos`, `Inter`, or `Roboto`.
    - Core Colors: Charcoal `dk1 = #2B3A42`, White `lt1 = #FFFFFF`, Deep Indigo `dk2 = #140B42`, Off-White `lt2 = #F3F3F3`, IQVIA Cyan `accent1 = #00A3E0`, Deep Navy `accent2 = #005587`, Teal `accent3 = #00BFB3`, Deep Teal `accent4 = #008F86`, Leaf Green `accent5 = #43B02A`, Forest Green `accent6 = #027223`.
    - **No Alpha Transparency (`B-13`):** Never apply shape transparency; use solid `75% / 50% / 25%` tint hexes from `assets/design-spec.json` (`official_tint_ladder`).
-2. **Pyramid Principle & Action Titles:**
+2. **Pyramid Principle, Action Titles & One Message Per Slide:**
+   - Enforce **one message per slide**, **Hierarchical Pyramid** (answer-first via **Logical Group** or **Logical Chain: Situation → Comment → Resolution**), and sequential flow (**Findings → Conclusions → Recommendations** using *"So What?"* / *"Why?"*).
    - Every content slide uses `[0.421, 0.322, 12.400, 0.840] in` at **`24 pt` Bold** (`22 pt` if wrapped) formatted as **`<Eyebrow> | <Quantified or decision-oriented takeaway>`**, with `<Eyebrow> | ` in `#00A3E0` and the takeaway in `#2B3A42`.
-   - Never use generic topic-only titles (`"Market Overview"`, `"Methodology"`, `"Conclusion"`).
-3. **Anti-AI-Slop Bans:**
-   - White `#FFFFFF` background on all content slides (gradients belong only on `Cover 2026-*` and `Closing 2026-*`).
+   - **Title & Density Rules:** Max **2 lines**, **no orphan/hanging words**, and **never widen the title box** or shrink body copy below `11 pt` to cram text—cut words instead. Never use generic topic-only titles (`"Market Overview"`, `"Methodology"`, `"Conclusion"`). Subheads state the takeaway (*why* / *so what*), not dry labels.
+3. **Anti-AI-Slop & Word Diet Bans (`B-01`–`B-17`):**
+   - White `#FFFFFF` background on all content slides (gradients belong only on `Cover 2026-*` and `Closing 2026-*`). Use top-row Theme Colors / off-canvas swatches only—never Office auto-tint rows or shape alpha transparency (`B-13`).
    - Zero Unicode emojis (`🚀`, `💡`, `✅`), zero drop shadows, zero oversized pill cards (`adj=50000` is only for small badges/tags; cards use sharp `rect` or `adj=6503`).
    - **No Nested Cards & No Single-Side Card Accent Borders (`B-14`, `B-15`):** Never nest shaded/bordered cards inside another card (max 1 card level; use a clean table or hairline divider inside a flat container instead), and never put a darker/colored accent border or stripe on only one side (left or top) of a card or callout box.
-   - **Keep text inside its box (B-16).** On every slide, write each card, banner, badge, and callout directly into the visible shape's `text_frame`. Put headings, rich-text runs, and bullets in that same frame. Use the native placeholder, table cell, or chart label for its own text. A standalone label can use its own text box on the canvas. Set internal margins, wrap the text, and enlarge the box or split the content if it crowds the edges. In PowerPoint, moving the box must move its text with it.
-   - **Native Charts:** Set `has_legend = False` (`NO_LEGEND`), hide `valAx` + gridlines on stacked bars/columns (`overlap=100`, `gapWidth=80`), center `8–12 pt` data labels inside bars, use `1.5 pt` markerless lines, and place a compact borderless color-key legend table adjacent to the chart.
+   - **Keep text inside its box (`B-16`):** On every slide, write each card, banner, badge, and callout directly into the visible shape's `text_frame`. Put headings, rich-text runs, and bullets in that same frame. Use the native placeholder, table cell, or chart label for its own text. A standalone label can use its own text box on the canvas. Set internal margins, wrap the text, and enlarge the box or split the content if it crowds the edges. In PowerPoint, moving the box must move its text with it.
+   - **Word Diet, Grammar & Legal Tone (`B-17`):** Use active voice, verb-first phrasing, shortest words, quantified facts (not vague adverbs), and parallel bullets; zero contractions (`don't`/`can't`), zero slang, no ordinal dates (`29 June 2006`, not `29th`), no apostrophe decades (`1950s`), spell out 1–9 in prose (except stats/units/mixed with >9), capitalize brands (`Eliquis`) not molecules (`apixaban`) or generic diseases (`multiple sclerosis`), and **never** use anti-competitive/sensitive terms (`lobbying`, `influencing`, `defending`, `gouging`, `reaping`, `blocking`, `dominating`).
+   - **Native Charts:** Set `has_legend = False` (`NO_LEGEND`), hide `valAx` + gridlines on stacked bars/columns (`overlap=100`, `gapWidth=80`), center `8–12 pt` data labels inside bars, use `1.5 pt` markerless lines, and place a compact borderless color-key legend table adjacent to the chart. Use `pie`/`doughnut` for **relativity**, `100%` stacked columns/bars for **comparability**, and rank-order categories when comparing top drivers.
    - **Tables:** `#005587` or `#00A3E0` headers (`#FFFFFF` Bold), `#FFFFFF`/`#F2F2F2` alternating rows, `1.0 pt` `#CED9DF` inner grid + `1.0 pt` `#2B3A42` outer rules, left-aligned Col 0, center-aligned numeric columns.
    - **Slide Chrome:** Preserve `8 pt` footer/source citation (`[0.421, 6.986]`), IQVIA logo (`[11.348, 7.148]`), and `8 pt` `#959CA0` slide number (`[12.821, 7.157]`). Never leave empty `"Click to add image"` picture placeholders on any slide.
 
@@ -47,7 +49,7 @@ Read `references/pitch-narrative-grammar.md` and select the matching arc:
 - **Executive Pitch / Short Note (6–10 slides):** `Cover` → `Objectives` → `Chevron Approach` → `Chart/Table Split` → `Gantt Timeline` → `Closing`.
 - **Market Assessment / Strategy Readout (10–18 slides):** `Cover` → `TOC` → `KPI Strip + Pillars` → `Chart + Table Split` → `Harvey Ball / RAG Matrix` → `2×2 Matrix` → `Closing`.
 
-Confirm that reading *only* the slide action titles sequentially tells a complete, executive story.
+Confirm that reading *only* the slide action titles sequentially tells a complete, executive story (Horizontal Logic) and that each slide proves its own headline (Vertical Logic). Apply the 4-point sense-check before delivery: **Cosmetic → Headline → Slide Content → Implication**.
 
 ### Step 2: Generate the `.pptx` Using the Toolkit
 Requires only Python (`python-pptx` and `lxml`). Either:

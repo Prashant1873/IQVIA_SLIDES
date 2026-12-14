@@ -7,7 +7,7 @@ A shareable, self-contained AI agent skill (`iqvia-pitch-deck`) that enables IQV
 - `skills/iqvia-pitch-deck/SKILL.md` — Portable skill instructions & workflow
 - `skills/iqvia-pitch-deck/assets/iqvia_2026_master.pptx` — Sanitized, client-data-free IQVIA 2026 (`V4.0.0`) 35-layout master template (`13.333 × 7.500 in`, `Noto Sans`)
 - `skills/iqvia-pitch-deck/assets/design-spec.json` — Exact colors, `100%/75%/50%/25%` tint ladder, typography, and coordinate tokens
-- `skills/iqvia-pitch-deck/references/` — Brand Style Guide, Anti-AI-Slop Ruleset (`B-01`–`B-16`), and Pitch Narrative Grammar
+- `skills/iqvia-pitch-deck/references/` — Brand Style Guide, Anti-AI-Slop & Word Diet Ruleset (`B-01`–`B-17`), Chart Cookbook, JSON Schema, and Pitch Narrative Grammar
 - `skills/iqvia-pitch-deck/scripts/` — Pure-Python (`python-pptx` + `lxml`) deck builder, JSON-to-PPTX CLI, and automated compliance linter
 - `dist/iqvia-pitch-deck.zip` — Ready-to-upload zip bundle for Claude.ai / Claude Desktop Skills and ChatGPT
 

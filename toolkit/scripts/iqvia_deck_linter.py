@@ -42,6 +42,43 @@ EMOJI_RE = re.compile(
 LEGACY_2024_FONTS = {"Arial", "Arial Narrow", "Calibri", "Aptos", "Aptos Narrow", "Inter", "Roboto"}
 ALLOWED_2026_FONTS = {"Noto Sans", "Noto Sans Light", "+mj-lt", "+mn-lt"}
 
+BANNED_ANTITRUST_RE = re.compile(r"\b(lobbying|gouging|reaping|dominating)\b", re.IGNORECASE)
+SENSITIVE_LANG_RE = re.compile(r"\b(bundling|niching|pr\s+risk)\b", re.IGNORECASE)
+CONTRACTION_RE = re.compile(
+    r"\b(don['’]t|can['’]t|won['’]t|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|didn['’]t|doesn['’]t|haven['’]t|hasn['’]t|couldn['’]t|wouldn['’]t|shouldn['’]t|it['’]s|that['’]s|there['’]s|they['’]re|we['’]re|you['’]re)\b",
+    re.IGNORECASE,
+)
+SLANG_RE = re.compile(r"\b(gotta|wanna|kinda|sorta|stuff)\b", re.IGNORECASE)
+ORDINAL_DATE_RE = re.compile(
+    r"\b\d{1,2}(?:st|nd|rd|th)\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\b",
+    re.IGNORECASE,
+)
+APOSTROPHE_DECADE_RE = re.compile(r"\b(?:19|20)\d0['’]s\b")
+
+
+def _check_word_diet(text: str, slide_num: int, context: str, add_issue: Any, errors: list[dict[str, Any]], warnings: list[dict[str, Any]]) -> None:
+    """Enforce IQVIA Presentation 101 Word Diet, formal register, dates/decades, and anti-competitive terms (B-17)."""
+    if not text:
+        return
+    m = BANNED_ANTITRUST_RE.search(text)
+    if m:
+        add_issue(errors, "B-17", slide_num, f"Prohibited anti-competitive term {m.group(0)!r} in {context}")
+    m = SENSITIVE_LANG_RE.search(text)
+    if m:
+        add_issue(warnings, "B-17", slide_num, f"Client-sensitive term {m.group(0)!r} in {context}; rephrase cleanly")
+    m = CONTRACTION_RE.search(text)
+    if m:
+        add_issue(warnings, "B-17", slide_num, f"Informal contraction {m.group(0)!r} in {context}; expand in formal writing")
+    m = SLANG_RE.search(text)
+    if m:
+        add_issue(warnings, "B-17", slide_num, f"Informal slang {m.group(0)!r} in {context}; use formal consulting phrasing")
+    m = ORDINAL_DATE_RE.search(text)
+    if m:
+        add_issue(warnings, "B-17", slide_num, f"Ordinal suffix in date {m.group(0)!r} in {context}; write e.g. '29 June 2006'")
+    m = APOSTROPHE_DECADE_RE.search(text)
+    if m:
+        add_issue(warnings, "B-17", slide_num, f"Apostrophe in decade {m.group(0)!r} in {context}; write e.g. '1950s'")
+
 
 def _rgb_hex(color_obj: Any) -> str | None:
     try:
@@ -162,6 +199,11 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                 t_txt = title_ph.text.strip()
                 if "|" not in t_txt and ":" not in t_txt and len(t_txt.split()) < 6:
                     add_issue(warnings, "B-05", s_idx, f"Action title looks topic-only ({t_txt!r}); prefer '<Eyebrow> | <Takeaway>'")
+                t_lines = [ln.strip() for ln in t_txt.splitlines() if ln.strip()]
+                if len(t_lines) > 2 or len(t_txt) > 135:
+                    add_issue(warnings, "B-05", s_idx, f"Action title risks exceeding 2 lines ({len(t_txt)} chars); shorten words instead of resizing title box")
+                if len(t_lines) == 2 and len(t_lines[1].split()) == 1 and len(t_lines[1]) <= 10:
+                    add_issue(warnings, "B-05", s_idx, f"Action title ends with orphan/hanging word {t_lines[1]!r}")
                 for run in title_ph.text_frame.paragraphs[0].runs:
                     if run.font.size and run.font.size.pt >= 27.5:
                         add_issue(warnings, "B-11", s_idx, f"Action title still at layout default {run.font.size.pt}pt; override to 22-24pt")
@@ -231,6 +273,7 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                 for p in shp.text_frame.paragraphs:
                     if EMOJI_RE.search(p.text):
                         add_issue(errors, "B-04", s_idx, f"Forbidden emoji character in text: {p.text!r}")
+                    _check_word_diet(p.text, s_idx, shp.name, add_issue, errors, warnings)
                     for run in p.runs:
                         if run.font.name and run.font.name in LEGACY_2024_FONTS:
                             add_issue(errors, "B-11", s_idx, f"Forbidden non-2026 font {run.font.name!r} in {shp.name!r}")
@@ -245,6 +288,7 @@ def lint_deck(pptx_path: str | Path, spec_path: str | Path = _DEFAULT_SPEC_PATH)
                         for p in cell.text_frame.paragraphs:
                             if EMOJI_RE.search(p.text):
                                 add_issue(errors, "B-04", s_idx, f"Forbidden emoji in table cell: {p.text!r}")
+                            _check_word_diet(p.text, s_idx, f"table {shp.name}", add_issue, errors, warnings)
                             for run in p.runs:
                                 if run.font.name and run.font.name in LEGACY_2024_FONTS:
                                     add_issue(errors, "B-11", s_idx, f"Forbidden font {run.font.name!r} in table {shp.name!r}")
