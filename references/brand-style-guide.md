@@ -43,21 +43,29 @@
 | `accent6` | **`#027223`** | Forest Green (secondary green chart series, credentials badges) |
 
 ### Surfaces, Borders & Official Tint Ladder (`100% / 75% / 50% / 25%`)
-Per IQVIA `V4.0.0` official template guidance: **never use shape alpha transparency** (transparent fills render inconsistently in print/PDF exports). Use solid lighter tint hexes instead:
+Per IQVIA `V4.0.0` official template guidance:
+- **Top-Row Theme Colors & Off-Canvas Swatches Only:** Only the **top row** of PowerPoint's Theme Color palette contains official IQVIA brand colors—never use Microsoft Office's auto-generated lighter/darker rows underneath it. For tints, use the right-margin off-canvas IQVIA color swatches (`100% / 75% / 50% / 25%`, preferring `100%` values in vertical swatch order) rather than guessing shades.
+- **No Shape Transparency (`B-13`):** **Never use shape alpha transparency** (transparent fills fail to print cleanly from PPT or render consistently in PDF exports). Use solid lighter tint hexes instead:
 - **Charcoal:** `#2B3A42` (`100%`) → `#606B71` (`75%`) → `#959CA0` (`50%`, slide numbers) → `#CACED0` (`25%`, card borders) → `#F4F4F4` (`5%`)
 - **Deep Navy:** `#005587` (`100%`) → `#4080A5` (`75%`) → `#7FAAC3` (`50%`) → `#BFD4E1` (`25%`)
 - **Cyan:** `#00A3E0` (`100%`) → `#40BAE8` (`75%`) → `#7FD1EF` (`50%`) → `#BFE8F7` (`25%`)
 - **Teal / Deep Teal:** `#00BFB3` → `#40CFC6` → `#7FDFD9` → `#BFEFEC` | `#008F86` → `#40A497` → `#80C7C3` → `#CCE9E7`
 - **Leaf / Forest Green:** `#43B02A` → `#72C45F` → `#A1D794` → `#D0EBCA` | `#027223` → `#41955A` → `#80B891` → `#C0DCC8`
 - **Secondary Plum / Magenta:** `#830065` → `#A2408C` → `#C17FB2` → `#E0BFD8` | `#C627A6` → `#DB6CB2` → `#E99ECB` → `#F5CEE4`
+- **Vibrant Accents (Off-Canvas Swatches):** Bright Blue `#00CCFF`, Bright Teal `#0CEFC3`, Bright Green `#79D853`, Emerald `#115454`, Red `#DA291C`.
 - **Neutral Cards & Table Grid:** `#F2F2F2` (modal card & zebra row fill), `#CED9DF` (`1.0 pt` internal table grid), `#E1EEF9` (highlight rows), `#C6EFFF` / `#CCEDF9` (light-tint headers/banners), `#88D4FF` (Gantt bars).
 - **Semantic Callouts & RAG:** `#FCF0D3` (amber callout speech boxes / medium RAG), `#D7F4D0` (green RAG pass / `#DBFFD6` 2×2 sweet spot), `#FFCCCC` (red RAG alert), `#C00000` / `#DA291C` (focus frame / caveat text), `#C0C0C0` (`Others` chart category).
 
 ---
 
-## 3. Typography & Size Hierarchy (`Noto Sans` Family)
+## 3. Typography, Spacing & Bullet Hierarchy (`Noto Sans` Family)
 
-Every slide uses **`Noto Sans`** (`Noto Sans Light` for 2026 display titles on Cover, TOC, Divider, and Closing slides; `Noto Sans` Regular/Bold/Italic for all content slides).
+Every slide uses **one font family only—`Noto Sans`** (`Noto Sans Light` for 2026 display titles on Cover, TOC, Divider, and Closing slides; `Noto Sans` Regular, Italic, Bold, and Bold Italic for all content slides). Never mix font families on a slide, and keep standard body text at **minimum `11 pt`** (`10 pt` only in dense 4/6-column grids or compact tables; `8 pt` reserved strictly for footers, sources, and slide numbers).
+
+- **Title Discipline:** Max **2 lines**; **no hanging/orphan words**; **never stretch/widen the title box** to fit—shorten wording instead.
+- **Paragraph Spacing & Indentation:** Keep indentation uniform across the slide. Set **`space_before` to `6–12 pt`** (`10 pt` standard on 1st-level bullets) and **`3–10 pt`** before sub-bullets, with consistent spacing before/after paragraphs.
+- **5-Level Bullet Glyph Ladder:** **`•`** (L1) → **`-`** (L2) → **`›`** (L3) → **`»`** (L4) → **`▪`** (L5).
+- **Template Hierarchy Baseline (`V4.0.0`):** Master defaults are `28 / 20 / 16 pt` (Title / Subhead / 1st-level body); dense consulting deliverables tighten Action Titles to `24 pt` (`22 pt` wrap) and body copy to `11–14 pt` (`12 pt` standard).
 
 | Role | Font | Size (pt) | Weight | Color |
 |---|---|---|---|---|

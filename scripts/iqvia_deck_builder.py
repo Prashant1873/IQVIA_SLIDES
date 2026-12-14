@@ -84,6 +84,7 @@ _XL_CHART_MAP = {
     "waterfall": XL_CHART_TYPE.COLUMN_STACKED,
     "line": XL_CHART_TYPE.LINE,
     "doughnut": XL_CHART_TYPE.DOUGHNUT,
+    "pie": XL_CHART_TYPE.PIE,
 }
 
 
@@ -193,9 +194,12 @@ def _set_cell_borders(
             srgb.set("val", hex_c.lstrip("#").upper())
 
 
+_BULLET_GLYPHS = ("•", "-", "›", "»", "▪")
+
+
 def _apply_bullet(p: Any, font_name: str, *, level: int = 0) -> None:
     pPr = p._p.get_or_add_pPr()
-    mar_in = 0.18 if level == 0 else 0.36
+    mar_in = 0.18 * (level + 1)
     pPr.set("marL", str(int(Inches(mar_in))))
     pPr.set("indent", str(-int(Inches(0.14))))
     if level > 0:
@@ -206,7 +210,7 @@ def _apply_bullet(p: Any, font_name: str, *, level: int = 0) -> None:
     buFont = etree.SubElement(pPr, qn("a:buFont"))
     buFont.set("typeface", font_name)
     buChar = etree.SubElement(pPr, qn("a:buChar"))
-    buChar.set("char", "–" if level > 0 else "•")
+    buChar.set("char", _BULLET_GLYPHS[min(max(level, 0), len(_BULLET_GLYPHS) - 1)])
 
 
 def _write_rich_paragraphs(
@@ -218,6 +222,7 @@ def _write_rich_paragraphs(
     color_hex: str = CHARCOAL,
     bullet: bool = False,
     space_after_pt: float = 4.0,
+    space_before_pt: float | None = None,
     align: PP_ALIGN = PP_ALIGN.LEFT,
     append: bool = False,
 ) -> None:
@@ -234,6 +239,7 @@ def _write_rich_paragraphs(
         item_bold = False
         item_italic = False
         item_size = size_pt
+        item_sp_before = space_before_pt
 
         if isinstance(item, dict):
             lvl = int(item.get("level", 0))
@@ -242,6 +248,8 @@ def _write_rich_paragraphs(
             item_bold = bool(item.get("bold", False))
             item_italic = bool(item.get("italic", False))
             item_size = float(item.get("size_pt", size_pt))
+            if "space_before_pt" in item:
+                item_sp_before = float(item["space_before_pt"])
             if "lead" in item:
                 text_item = (item["lead"], item.get("rest", ""))
             else:
@@ -249,6 +257,9 @@ def _write_rich_paragraphs(
         elif isinstance(item, str) and (item.startswith("  - ") or item.startswith("\t- ")):
             lvl = 1
             text_item = item.lstrip()[2:].strip()
+
+        if item_sp_before is not None:
+            p.space_before = Pt(item_sp_before)
 
         if use_bullet:
             _apply_bullet(p, font_name, level=lvl)
@@ -1308,7 +1319,7 @@ class IQVIADeckBuilder:
         chart = graphic.chart
         chart.has_legend = False
         chart.has_title = False
-        default_fmt = "0%" if kind.endswith("_100") else "#,##0.##"
+        default_fmt = _smart_num_fmt(norm_series if kind != "waterfall" else wf_series, kind)
         _style_iqvia_chart(
             chart,
             kind,
@@ -2357,7 +2368,7 @@ class IQVIADeckBuilder:
             if ch_spec.get("legend"):
                 leg_items = (
                     [(str(c), colors[idx % len(colors)]) for idx, c in enumerate(cats)]
-                    if kind == "doughnut"
+                    if kind in ("doughnut", "pie")
                     else [(s_name, colors[idx % len(colors)]) for idx, (s_name, _) in enumerate(s_list)]
                 )
                 self.add_legend_strip(
@@ -3056,7 +3067,7 @@ def _smart_num_fmt(series_list: Sequence[tuple[str, Sequence[float]]], kind: str
     """Return crisp integer/float/percentage Excel format without ugly trailing dots on integers."""
     if kind.endswith("_100"):
         return '[>=0.05]0%;""'
-    if kind == "doughnut":
+    if kind in ("doughnut", "pie"):
         return "0%"
     has_frac = any(abs(float(v) - round(float(v))) > 1e-4 for _, vals in series_list for v in vals)
     base = "#,##0.0" if has_frac else "#,##0"
@@ -3069,7 +3080,7 @@ def _normalize_chart_series(
     """Scale 0..100 integer percentages to 0.0..1.0 fractions unless caller passed literal `'0\"%\"'`."""
     out: list[tuple[str, list[float]]] = [(name, [float(v) for v in vals]) for name, vals in series_list]
     uses_literal_pct = bool(explicit_fmt and '"%"' in explicit_fmt)
-    if out and not uses_literal_pct and (kind.endswith("_100") or kind == "doughnut"):
+    if out and not uses_literal_pct and (kind.endswith("_100") or kind in ("doughnut", "pie")):
         max_v = max((v for _, vals in out for v in vals), default=0.0)
         if max_v > 1.5:
             out = [(name, [v / 100.0 for v in vals]) for name, vals in out]
@@ -3169,7 +3180,7 @@ def _style_iqvia_chart(
     plot.has_data_labels = True
     dlbls = plot.data_labels
     dlbls.show_value = True
-    dlbls.show_category_name = kind == "doughnut"
+    dlbls.show_category_name = kind in ("doughnut", "pie")
     if kind.endswith("_clustered"):
         dlbls.position = XL_LABEL_POSITION.OUTSIDE_END
     elif kind == "line":
@@ -3199,7 +3210,7 @@ def _style_iqvia_chart(
             sdl.font.size = Pt(label_pt)
             sdl.font.bold = True
             sdl.font.color.rgb = rgb(CHARCOAL)
-        elif kind == "doughnut":
+        elif kind in ("doughnut", "pie"):
             for p_i, pt in enumerate(ser.points):
                 pc = colors[p_i % len(colors)]
                 pt.format.fill.solid()

@@ -55,9 +55,9 @@ When installed globally in **Antigravity** or **Claude Code**, a lightweight pro
 
 As soon as you use one of those phrases in chat, your assistant automatically:
 1. Activates the `iqvia-pitch-deck` skill (`SKILL.md`).
-2. Structures a **Pyramid Principle** storyline with quantified `<Eyebrow> | <Takeaway>` action titles.
+2. Structures a **Pyramid Principle** storyline (one message per slide; Fact → Finding → Conclusion → Recommendation) with quantified `<Eyebrow> | <Takeaway>` action titles and IQVIA **Word Diet & Language** compliance (`B-17`).
 3. Builds slides strictly on the **IQVIA 2026 (`V4.0.0`)** master (`Noto Sans` typography, official IQVIA teal/cyan/navy/green palette, anti-AI-slop geometry, native charts, Harvey-ball/RAG matrices, and Gantt timelines).
-4. Runs automated brand & layout QA checks behind the scenes and hands you the finished `.pptx` file.
+4. Runs automated brand, layout & language QA checks behind the scenes (including the 4-point *Cosmetic → Headline → Slide Content → Implication* sense-check) and hands you the finished `.pptx` file.
 
 ---
 
@@ -66,5 +66,5 @@ As soon as you use one of those phrases in chat, your assistant automatically:
 Just ask for any of these in plain English:
 - **Structure & Narrative:** Cover (`2026` variants), Table of Contents, Section Dividers, Background & Key Questions, Objectives, Closing
 - **Consulting Frameworks:** Chevron Project Approach, Vertical/Horizontal Process Steps, Multi-Column Frameworks, Strategic Action Rows & Deliverable Tiles, KPI Strips, 2×2 Matrices
-- **Native Charts:** Line Charts (with peak highlight windows), Clustered / Stacked / 100%-Stacked Bar & Column Charts, Waterfall Bridges, Doughnut Charts, Small-Multiples Grids, and Quantitative Bubble Quadrants
+- **Native Charts:** Line Charts (with peak highlight windows), Clustered / Stacked / 100%-Stacked Bar & Column Charts, Waterfall Bridges, Pie & Doughnut Charts, Small-Multiples Grids, and Quantitative Bubble Quadrants
 - **Tables & Project Management:** Styled Consulting Tables, Harvey Ball & RAG Assessment Matrices, Client Case Studies, Team Bio Tables, and Weekly/Monthly Gantt Timelines

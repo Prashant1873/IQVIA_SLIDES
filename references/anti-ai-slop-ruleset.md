@@ -24,12 +24,39 @@
 | **B-14** | **Single-Side Darker/Colored Accent Borders on Cards** (a thick accent stripe/bar along only the left or top edge of a card or callout box) | Pure SaaS/AI-slop artifact (`border-left` / `border-top` web-card look) never built by human consulting teams | Use a borderless solid tint (`#F2F2F2`, `#E1EEF9`, `#FCF0D3`), a uniform all-around border (`0.75–1.5 pt`), or a full-width text header band (`0.38–0.50 in`) |
 | **B-15** | **Nested Cards (Card-Inside-Card Containers)** (placing shaded or bordered sub-cards inside an outer card box, e.g., before/after boxes inside an outer rounded card) | Looks robotic and over-boxed; wastes horizontal padding and signals AI-generated slides | Keep containment to **max 1 card level**: use a clean 2-column table under a top banner, side-by-side single-level cards on `#FFFFFF`, or a thin `0.75 pt #CED9DF` hairline divider inside a single flat container |
 | **B-16** | A separate text box layered over a card, badge, banner, callout, or table cell | Moving or resizing the box leaves its text behind | Write the text in the shape or cell's native text frame. Use paragraphs, runs, padding, and wrapping to keep all lines inside. |
+| **B-17** | **Wordy Prose, Informal Language, or Anti-Competitive Terms** (contractions like `don't`/`can't`, slang like `info`/`cool`/`gotta`, ordinal dates like `29th June`, apostrophe decades `1990's`, passive/expletive fluff, or antitrust-sensitive terms) | Violates IQVIA Consulting Presentation 101 word-diet and client legal/compliance standards | Apply the **5 Word Diet Rules** (active voice, verb-first, shortest word, quantify vs. hedges, cut `There is/It is`), formal non-contracted prose, standard numbers/dates, and zero anti-competitive terms. |
 
 ---
 
-## 2. Consulting Tone & Copywriting Guardrails
+## 2. IQVIA Word Diet, Grammar & Consulting Tone Guardrails
 
+### The 5 Mandatory Word Diet Rules (Cut Words Before Shrinking Fonts)
+Never squeeze dense walls of text onto a slide by dropping font size below `11 pt`—apply **Word Diet** instead:
+1. **Write in active voice:** `"IQVIA highlights..."` instead of `"It is highlighted by IQVIA..."`.
+2. **Put the action in the verb:** `"Analyze the market"` instead of `"Conduct an analysis of the market"`.
+3. **Use the shortest form of a word:** `"Detailed view"` instead of `"Comprehensive view"`.
+4. **Reduce adverbs, adjectives & hedges—quantify:** `"The market grew 25%"` instead of `"The market grew significantly"`.
+5. **Eliminate expletive constructions (`There is`, `There are`, `It is`):** `"Demand for Product X is significant"` instead of `"There is significant demand for Product X"`.
+
+### Standard Numbers, Abbreviations & Dates
+- **Scale Abbreviations:** Thousand = **`000`** or **`K`** (`5K`); Million = **`M`** or **`Mn`** (`7M`); Billion = **`Bn`** — stay consistent within each deck.
+- **Dates & Decades:** Write dates **without** ordinal suffixes (`st`, `nd`, `rd`, `th`)—e.g., **`29 June 2006`** (stay consistent with US vs. UK order). Write decades **without** an apostrophe—e.g., **`1950s`**, **`2000s`** (never `1950's`).
+- **Whole Numbers 1–9:** Spell out whole numbers **one through nine** as words (e.g., `"in the last three years"`), **except**:
+  1. In a statistical context or with a unit of measurement (`2kg`, `5%`, `N = 12`).
+  2. When appearing in the same paragraph/context alongside larger numbers (`"of the sample of 21 patients, 5 showed..."`).
+
+### Proper Nouns & Capitalization
+- **Diseases:** Do **not** overcapitalize diseases—use lowercase (`"multiple sclerosis"`), capitalizing only proper names (`"Alzheimer's disease"`).
+- **Acronym Expansions:** Never capitalize words solely to show how an acronym is derived—write **`"Alzheimer's disease (AD)"`**, not `"Alzheimer's Disease (AD)"`.
+- **Brands vs. Molecules:** Capitalize **brand names** (`Eliquis`, `Humira`), and keep **molecule/generic names** lowercase (`apixaban`, `adalimumab`).
+
+### Parallel Writing & Professional Register
+- **Parallelism:** Keep consistent grammatical style across sibling bullets and table rows/columns; never switch between active and passive voice or switch stakeholder perspective (e.g., payer vs. client) mid-list; use bold headings/lead-ins to eliminate repetitive lead phrases underneath.
+- **No Informal Language or Contractions:** Zero contractions (`"do not"`, `"cannot"`, never `"don't"`, `"can't"`), zero emoticons, zero slang/colloquialisms (`"stuff"`, `"gotta"`, `"wanna"`, `"info"`, `"cool"`, `"doc"`, `"a bit"`, `"a lot"`, `"kind of"`, `"till"` → use `"somewhat"`, `"many"`, `"significantly"`, `"until"`), and replace unsophisticated verbs (`"bad result"`, `"get attention"`, `"give an overview"` → `"negative result"`, `"receive attention"`, `"provide an overview"`).
+- **Anti-Competitive & Client-Sensitive Vocabulary (Strictly Avoid):**
+  - **Hard-avoid anti-competitive terms:** `lobbying`, `influencing`, `defending`, `gouging`, `reaping`, `blocking`, `dominating`.
+  - **Context-sensitive terms to avoid/rephrase:** `niching`, `switching`, `ensuring` (that an external party takes an action), `promoting`, `PR risk`, `incentivizing`, `bundling`.
 - **No AI Hype Adjectives:** Ban `"revolutionary"`, `"game-changing"`, `"unlocking synergies"`, `"cutting-edge"`, `"holistic ecosystem"`, `"seamless end-to-end journey"`, `"delve"`.
-- **Quantified, Sober Consulting Register:** Use precise pharma/commercial phrasing (`"~11–12 weeks"`, `"addressed across 4 sequential modules"`, `"~60–65% share"`, `"Phase 1–4 deliverables"`, `"Illustrative"` tags on sample exhibits).
+- **Quantified, Sober Consulting Register:** Use precise pharma/commercial phrasing (`"~11–12 weeks"`, `"addressed across four sequential modules"`, `"~60–65% share"`, `"Phase 1–4 deliverables"`, `"Illustrative"` tags on sample exhibits).
 - **Bold Lead-Ins in Lists:** Format analytical bullets as **`<Bold 2–4 word anchor>:`** `<Concise factual detail>` rather than full prose paragraphs.
 - **Explicit Source & Scope Footers:** Every data/chart/table slide cites `Source: <Dataset / Secondary / Primary Research>; Notes: ...` or the deck context breadcrumb (`IQVIA Proposal | <Topic> | <Month Year>`) in the `8 pt` footer zone.

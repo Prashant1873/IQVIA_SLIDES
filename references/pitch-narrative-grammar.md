@@ -4,11 +4,41 @@
 
 ---
 
-## 1. Pyramid Principle & Action-Title Syntax
+## 1. The 3-Step IQVIA Slide-Building Workflow & Storyboarding
 
-### Horizontal & Vertical Logic
-- **Top-Down Answer First:** Never build suspense to the final bullet. The **Action Title** states the primary insight, recommendation, or structural commitment of the slide; the **Subhead** (when used) frames scope or methodology; the **Body** supplies 2–4 mutually exclusive, collectively exhaustive (MECE) proof pillars, tables, or exhibits.
-- **Deck-Level Storyline Check:** Reading *only* the Action Titles from Slide 3 to the final content slide must read as a coherent executive argument.
+Every IQVIA consulting presentation follows a disciplined 3-step build workflow:
+
+1. **Identify Insights & Draft Storyline:**
+   - Determine the main message (**Fact**, **Finding**, **Conclusion**, or **Recommendation**) and how to convey it clearly.
+2. **Define Deck Logic & Slide Structure:**
+   - Enforce **one message per slide**—never cram two distinct takeaways onto a single slide.
+   - Pick the best medium for that single message: **Text**, **Table**, **Chart**, or **Conceptual graphics**.
+   - Structure the overall deck via **Hierarchical Pyramid** + **Logical Group** or **Logical Chain (SCR)**.
+3. **Optimize Formatting & Language:**
+   - Apply IQVIA `V4.0.0` formatting, official palette/swatches, and **Word Diet & Language** tightening.
+
+### Horizontal Logic, Vertical Logic & Headline Rules
+- **Top-Down Answer First:** Never build suspense to the final bullet. The **Action Title (Headline)** is a full sentence that states a relevant conclusion or recommendation; the **Subhead** (when used) states the takeaway ("the why and the so what"), not merely a dry content description; the **Body** supplies 2–4 mutually exclusive, collectively exhaustive (MECE) proof pillars, tables, or exhibits.
+- **Vertical Logic:** Within each individual slide, every body element directly provides evidence for that slide's headline—with zero internal contradictions.
+- **Horizontal Logic:** Reading *only* the Action Titles sequentially from Slide 3 to the final content slide must form a coherent, contradiction-free executive story where each headline connects to the one before and after it.
+
+### Four Statement Types & the "So What?" / "Why?" Validation Loop
+Use the **"So What?"** question moving upward to synthesize raw data into actionable strategy, and **"Why?"** moving downward to fact-check every claim:
+
+| Statement Type | Definition & Criteria | When & For Whom |
+|---|---|---|
+| **1. Fact** *(info)* | Small, detailed, isolated piece of data from a trusted source (specific figures, `%`s, quotes). | Appendices & granular backup for detail-oriented clients; supports Findings. |
+| **2. Finding** *(insight)* | Brings related facts together, summarizes them, and explains the pattern (present or past). | Interim readouts (backed by facts) and junior client stakeholders; recapped briefly in finals. |
+| **3. Conclusion** *(insight)* | Incorporates **IQVIA judgment**; shows implications for the client (often names client/product) and describes cause and effect. | Core storyline of final presentations and senior client discussions. |
+| **4. Recommendation** | IQVIA's view on what the client **should or should not do**; uses action verbs/modals (`"should"`, `"must"`, `"needs to"`) to mitigate a problem or realize an opportunity. | Executive summary, strategic roadmap, and senior decision-makers. |
+
+- **Directional Flow:** Build slides sequentially from **Findings → Conclusions → Recommendations**; never jump erratically between levels. Calibrate depth to the deliverable: *interim decks* emphasize Findings + Facts (+ preliminary Conclusions), whereas *final presentations* recap key Findings briefly and focus on Conclusions + Recommendations.
+
+### Deck Reasoning Structures: Hierarchical Pyramid, Logical Group & Logical Chain
+- **Hierarchical Pyramid (Consulting Standard) vs. Bottom-Up Scientific Approach:** Always use the **Hierarchical Pyramid** (core message/recommendation first, followed by supporting branches) rather than a bottom-up scientific buildup, which risks losing busy executives before reaching the conclusion.
+- **Choose Between Two Pyramid Patterns:**
+  - **Logical Group:** Parallel supporting insights grouped under the core message. Oriented toward **results, recommendations, and actions**; ideal when consensus already exists or action items are clear.
+  - **Logical Chain (SCR):** Sequential reasoning **`Situation` (neutral statement) → `Comment` (statement about the situation) → `Resolution` (statement following from the comment) → Core Message / Recommendation**. Ideal when the audience needs to be **convinced** through step-by-step logic.
 
 ### Action-Title Formatting Rules (`24 pt` Bold, `Noto Sans`, `[0.421, 0.322, 12.400, 0.840]`)
 Use one of the **three verified IQVIA title patterns** (preferring **Pattern 1** on 75%+ of content slides):
@@ -16,15 +46,15 @@ Use one of the **three verified IQVIA title patterns** (preferring **Pattern 1**
 1. **Inline Pipe-Separated Eyebrow + Takeaway (Primary Standard):**
    - Syntax: **`<Topic / Eyebrow> | <Action-oriented takeaway sentence>`**
    - Styling: Everything before and including `|` is **`#00A3E0` (`accent1`)**, `24 pt` Bold; the takeaway after `|` is **`#2B3A42` (`dk1`)**, `24 pt` Bold.
-   - Length target: **1–2 lines max** (~8–18 words total) so it stays cleanly inside `0.840 in` height without shrinking below `22 pt`.
+   - Length & Wrapping Rules: **Max 2 lines** (~8–18 words total) inside `[0.421, 0.322, 12.400, 0.840]`. **Never leave hanging/orphan words** on a second line, and **never widen/stretch the title box** to make text fit—**cut words instead**.
    - Examples:
      - `Project Approach | IQVIA proposes a structured four-phase methodology to size the [Therapy Area] opportunity`
      - `Market Landscape | Specialty biologics grew at ~14% CAGR while mature oral segments plateaued`
-     - `Case Study | Delivered an evidence-backed launch sequence across 3 priority indications`
+     - `Case Study | Delivered an evidence-backed launch sequence across three priority indications`
 2. **Colon-Separated Label Title (Timelines, Guidelines, Agendas):**
-   - Syntax: **`Project Timelines: Overall effort of ~11–12 weeks across 4 phases`** — uniform `#2B3A42` `24 pt` Bold.
-3. **Pure Synthesis Title + Optional Subhead (`[0.421, 1.183, 12.400, 0.440]`, `16–20 pt` Italic `#005587`):**
-   - Used when the takeaway itself spans 2 crisp lines and the subhead carries the section/scope label (e.g., `"Project Background & Key Business Questions"`).
+   - Syntax: **`Project Timelines: Overall effort of ~11–12 weeks across four phases`** — uniform `#2B3A42` `24 pt` Bold.
+3. **Pure Synthesis Title + Subhead (`[0.421, 1.183, 12.400, 0.440]`, `16–20 pt` Italic `#005587`):**
+   - Used when the takeaway itself spans 2 crisp lines and the subhead states the interpretive "why" or "so what" framing.
 
 ---
 
@@ -96,8 +126,16 @@ Select the deck arc matching the user's engagement request:
 
 ---
 
-## 4. Slide Density & Scannability Norms
+## 4. Slide Density, Scannability & Final 4-Point Sense-Check
 
-- **Bullet Budget:** Max **3–5 bullets** per column/card, **1–2 lines** per bullet (~10–22 words), always led by a bold anchor phrase.
+- **One Message Per Slide & Word Diet:** Never shrink body copy below `11 pt` to cram dense prose onto a slide; reduce wordiness instead (active voice, verb-first phrasing, quantified changes).
+- **Bullet Budget:** Max **3–5 bullets** per column/card, **1–2 lines** per bullet (~10–22 words), always led by a bold anchor phrase using parallel grammar.
 - **White Space vs. Substance:** Target **15–25% clean margin/breathing space** (`0.421 in` outer margins, `0.26–0.30 in` column gutters)—never sparse 20-word fluff slides, and never walls of unformatted `9 pt` prose.
 - **No Two Identical Content Layouts Back-to-Back (Unless Sequential Deep-Dives):** Alternate visual rhythm across consecutive slides (e.g., *KPI Strip* → *Chart + Table Split* → *Chevron Matrix* → *Harvey Ball Comparison*). Exceptions are intentional parallel series (e.g., *Phase 1..4 Deliverable Deep-Dives* or *Individual Team Bio Cards*).
+
+### Mandatory 4-Point Sense-Check (Before Delivery)
+Conduct a final pass across every slide in this exact order:
+1. **Cosmetic** *(What people see first)*: Is alignment, spacing, font consistency, and visual polish spotless? Nobody reads—or pays for—messy slides.
+2. **Headline** *(What people read first)*: Is the action title a crisp, insightful, ≤2-line key message with no orphan words?
+3. **Slide Content** *(What people try to understand)*: Does the body/exhibit clearly and logically prove the headline?
+4. **Implication** *(What people infer from the data)*: Is the "So what?" for the client/product clear, and are obvious follow-up ("Why?") questions answered?
