@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${1:-all}"      # antigravity | claude | codex | all
+TARGET="${1:-all}"      # antigravity | claude | codex | copilot | all
 SCOPE="${2:-user}"      # user | project
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,8 +13,10 @@ if [ ! -d "$SOURCE_SKILL" ]; then
 fi
 
 BASE_DIR="$HOME"
+COPILOT_SUBDIR=".copilot/skills/iqvia-pitch-deck"
 if [ "$SCOPE" = "project" ]; then
   BASE_DIR="$(pwd)"
+  COPILOT_SUBDIR=".github/skills/iqvia-pitch-deck"
 fi
 
 install_to() {
@@ -30,13 +32,15 @@ case "$TARGET" in
   antigravity) install_to "antigravity" "$BASE_DIR/.agents/skills/iqvia-pitch-deck" ;;
   claude)      install_to "claude"      "$BASE_DIR/.claude/skills/iqvia-pitch-deck" ;;
   codex)       install_to "codex"       "$BASE_DIR/.codex/skills/iqvia-pitch-deck" ;;
+  copilot)     install_to "copilot"     "$BASE_DIR/$COPILOT_SUBDIR" ;;
   all)
     install_to "antigravity" "$BASE_DIR/.agents/skills/iqvia-pitch-deck"
     install_to "claude"      "$BASE_DIR/.claude/skills/iqvia-pitch-deck"
     install_to "codex"       "$BASE_DIR/.codex/skills/iqvia-pitch-deck"
+    install_to "copilot"     "$BASE_DIR/$COPILOT_SUBDIR"
     ;;
   *)
-    echo "Usage: $0 [antigravity|claude|codex|all] [user|project]" >&2
+    echo "Usage: $0 [antigravity|claude|codex|copilot|all] [user|project]" >&2
     exit 2
     ;;
 esac

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -16,8 +19,8 @@ from pptx.util import Inches, Pt
 SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from iqvia_deck_builder import IQVIADeckBuilder  # noqa: E402
-from iqvia_deck_linter import lint_deck  # noqa: E402
+from iqvia_deck_builder import IQVIADeckBuilder, _resolve_asset  # noqa: E402
+from iqvia_deck_linter import _resolve_spec, lint_deck  # noqa: E402
 
 
 def test_build_full_iqvia_2026_pitch_deck() -> None:
@@ -284,6 +287,34 @@ def test_linter_catches_ai_slop() -> None:
         print(f"ANTI-AI-SLOP LINTER TEST PASSED: caught {sorted(rules_hit)}")
 
 
+def test_copilot_sandbox_resolution_and_instructions() -> None:
+    repo_root = Path(__file__).resolve().parent.parent.parent
+    copilot_doc = repo_root / "platforms" / "microsoft-copilot.md"
+    assert copilot_doc.exists(), f"Missing {copilot_doc}"
+    m = re.search(r"```text\r?\n(.*?)\r?\n```", copilot_doc.read_text(encoding="utf-8"), flags=re.DOTALL)
+    assert m is not None, "Missing ```text``` instructions block in platforms/microsoft-copilot.md"
+    assert len(m.group(1)) <= 8000, f"Copilot instructions exceed 8,000 chars: {len(m.group(1))}"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        sandbox_dir = Path(tmp) / "copilot_sandbox"
+        sandbox_dir.mkdir()
+        assets_dir = repo_root / "toolkit" / "assets"
+        shutil.copy2(assets_dir / "iqvia_2026_master.pptx", sandbox_dir / "iqvia_2026_master.pptx")
+        shutil.copy2(assets_dir / "design-spec.json", sandbox_dir / "design-spec.json")
+        prev = os.environ.get("IQVIA_ASSETS_DIR")
+        os.environ["IQVIA_ASSETS_DIR"] = str(sandbox_dir)
+        try:
+            assert _resolve_asset("iqvia_2026_master.pptx").resolve() == (sandbox_dir / "iqvia_2026_master.pptx").resolve()
+            assert _resolve_spec().resolve() == (sandbox_dir / "design-spec.json").resolve()
+        finally:
+            if prev is None:
+                os.environ.pop("IQVIA_ASSETS_DIR", None)
+            else:
+                os.environ["IQVIA_ASSETS_DIR"] = prev
+    print("MICROSOFT COPILOT SANDBOX & INSTRUCTIONS TEST PASSED")
+
+
 if __name__ == "__main__":
     test_build_full_iqvia_2026_pitch_deck()
     test_linter_catches_ai_slop()
+    test_copilot_sandbox_resolution_and_instructions()

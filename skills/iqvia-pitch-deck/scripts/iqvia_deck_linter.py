@@ -7,6 +7,7 @@ and the slide design rules in the bundled skill.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -16,15 +17,29 @@ from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 
 def _resolve_spec() -> Path:
-    for cand in (
+    candidates: list[Path] = []
+    env_dir = os.environ.get("IQVIA_ASSETS_DIR", "").strip()
+    if env_dir:
+        base = Path(env_dir)
+        candidates.extend([base / "design-spec.json", base / "assets" / "design-spec.json"])
+    candidates.extend([
         Path(__file__).resolve().parent.parent / "assets" / "design-spec.json",
         Path(__file__).resolve().parent / "design-spec.json",
         Path.cwd() / "assets" / "design-spec.json",
         Path.cwd() / "design-spec.json",
         Path("/mnt/data/design-spec.json"),
-    ):
+        Path("/mnt/data/assets/design-spec.json"),
+        Path("/tmp/data/design-spec.json"),
+        Path("/tmp/design-spec.json"),
+    ])
+    for cand in candidates:
         if cand.exists():
             return cand
+    for search_root in (Path.cwd(), Path("/mnt/data")):
+        if search_root.exists():
+            for match in search_root.rglob("design-spec.json"):
+                if match.is_file():
+                    return match
     return Path(__file__).resolve().parent.parent / "assets" / "design-spec.json"
 
 

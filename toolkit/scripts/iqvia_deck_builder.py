@@ -2,13 +2,14 @@
 
 Pure-Python (python-pptx + lxml + stdlib) deck generator grounded in the
 empirical IQVIA 2026 (V4.0.0) design specification (`design-spec.json`).
-Compatible with Antigravity, Claude, and ChatGPT Code Interpreter.
+Compatible with Antigravity, Claude, ChatGPT, and Microsoft Copilot.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
@@ -23,17 +24,29 @@ from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 def _resolve_asset(filename: str) -> Path:
-    candidates = [
+    candidates: list[Path] = []
+    env_dir = os.environ.get("IQVIA_ASSETS_DIR", "").strip()
+    if env_dir:
+        base = Path(env_dir)
+        candidates.extend([base / filename, base / "assets" / filename])
+    candidates.extend([
         Path(__file__).resolve().parent.parent / "assets" / filename,
         Path(__file__).resolve().parent / filename,
         Path.cwd() / "assets" / filename,
         Path.cwd() / filename,
         Path("/mnt/data") / filename,
         Path("/mnt/data/assets") / filename,
-    ]
+        Path("/tmp/data") / filename,
+        Path("/tmp") / filename,
+    ])
     for cand in candidates:
         if cand.exists():
             return cand
+    for search_root in (Path.cwd(), Path("/mnt/data")):
+        if search_root.exists():
+            for match in search_root.rglob(filename):
+                if match.is_file():
+                    return match
     return candidates[0]
 
 

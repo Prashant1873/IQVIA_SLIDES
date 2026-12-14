@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,7 @@ def audit_package() -> None:
         Path("install.ps1"),
         Path("install.sh"),
         Path("platforms/chatgpt-custom-gpt.md"),
+        Path("platforms/microsoft-copilot.md"),
     ]
     scanned = 0
     for fp in files_to_scan:
@@ -82,6 +84,14 @@ def audit_package() -> None:
             body = fp.read_text(encoding="utf-8", errors="ignore").lower()
             for kw in FORBIDDEN_CONFIDENTIAL:
                 assert kw not in body, f"Confidential leak {kw!r} in {fp}"
+
+    # 2b. Verify Microsoft Copilot Agent Builder 8,000-char instruction cap
+    copilot_md = Path("platforms/microsoft-copilot.md").read_text(encoding="utf-8")
+    m = re.search(r"```text\r?\n(.*?)\r?\n```", copilot_md, flags=re.DOTALL)
+    assert m is not None, "Missing ```text``` instruction block in platforms/microsoft-copilot.md"
+    copilot_instr = m.group(1)
+    assert len(copilot_instr) <= 8000, f"Microsoft Copilot instructions exceed 8,000 chars: {len(copilot_instr)}"
+    print(f"[OK] Microsoft Copilot instructions length: {len(copilot_instr)} / 8,000 chars")
 
     # 3. Verify zip structure starts with iqvia-pitch-deck/SKILL.md
     with zipfile.ZipFile(DIST_ZIP) as z:
